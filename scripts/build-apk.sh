@@ -30,9 +30,12 @@ cp "$ROOT/data/data.json" "$ROOT/app/assets/data.json"
 
 "$BT/aapt2" compile --dir "$ROOT/app/res" -o "$OUT/res.zip"
 mkdir -p "$OUT/gen"
+VERSION_CODE="${VERSION_CODE:-1}"
+VERSION_NAME="${VERSION_NAME:-1.0}"
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$AJ" \
   --manifest "$ROOT/app/AndroidManifest.xml" -R "$OUT/res.zip" -A "$ROOT/app/assets" \
-  --java "$OUT/gen" --auto-add-overlay
+  --java "$OUT/gen" --auto-add-overlay \
+  --version-code "$VERSION_CODE" --version-name "$VERSION_NAME"
 
 javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$AJ" -classpath "$AJ" \
   -d "$OUT/classes" \
@@ -45,15 +48,26 @@ cd "$OUT"
 cp base.apk unsigned.apk
 (cd "$OUT" && zip -q -j unsigned.apk classes.dex)
 
-KS="$WORK/debug.keystore"
-if [ ! -f "$KS" ]; then
-  keytool -genkeypair -keystore "$KS" -storepass android -keypass android \
-    -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-    -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+# One signing key for every build, so a new build always installs over the last one.
+# In CI it comes from the repo secrets; locally it falls back to a throwaway debug key.
+if [ -n "${KEYSTORE_BASE64:-}" ]; then
+  KS="$WORK/release.keystore"
+  printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KS"
+  STOREPASS="${KEYSTORE_PASSWORD:?KEYSTORE_PASSWORD missing}"
+  KEYPASS="${KEY_PASSWORD:-$STOREPASS}"
+  ALIAS="${KEY_ALIAS:-maadi}"
+else
+  KS="$WORK/debug.keystore"
+  STOREPASS="android"; KEYPASS="android"; ALIAS="androiddebugkey"
+  if [ ! -f "$KS" ]; then
+    keytool -genkeypair -keystore "$KS" -storepass "$STOREPASS" -keypass "$KEYPASS" \
+      -alias "$ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
+      -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+  fi
 fi
 
 "$BT/zipalign" -f 4 unsigned.apk aligned.apk
-"$BT/apksigner" sign --ks "$KS" --ks-pass pass:android --key-pass pass:android \
-  --ks-key-alias androiddebugkey --out "$ROOT/maadi-prices.apk" aligned.apk
+"$BT/apksigner" sign --ks "$KS" --ks-pass "pass:$STOREPASS" --key-pass "pass:$KEYPASS" \
+  --ks-key-alias "$ALIAS" --out "$ROOT/maadi-prices.apk" aligned.apk
 "$BT/apksigner" verify "$ROOT/maadi-prices.apk"
 echo "built $ROOT/maadi-prices.apk"

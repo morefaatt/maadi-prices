@@ -23,6 +23,13 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Build APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: '1.${{ github.run_number }}'
         run: bash scripts/build-apk.sh
       - name: Publish release
         uses: softprops/action-gh-release@v2
@@ -32,4 +39,5 @@ jobs:
           files: maadi-prices.apk
           body: |
             أسعار البقالة في المعادي — APK مبني آليًا.
+            versionCode ${{ github.run_number }} · signed with the project key, installs over the previous build.
             Dataset read date is on every row inside the app.
