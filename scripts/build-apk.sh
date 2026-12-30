@@ -30,12 +30,18 @@ cp "$ROOT/data/data.json" "$ROOT/app/assets/data.json"
 
 "$BT/aapt2" compile --dir "$ROOT/app/res" -o "$OUT/res.zip"
 mkdir -p "$OUT/gen"
+# aapt2's --version-code does not override an attribute the manifest already sets,
+# so the manifest is stamped per build instead.
 VERSION_CODE="${VERSION_CODE:-1}"
 VERSION_NAME="${VERSION_NAME:-1.0}"
+MANIFEST="$OUT/AndroidManifest.xml"
+sed -e "s/android:versionCode=\"[0-9]*\"/android:versionCode=\"$VERSION_CODE\"/" \
+    -e "s/android:versionName=\"[^\"]*\"/android:versionName=\"$VERSION_NAME\"/" \
+    "$ROOT/app/AndroidManifest.xml" > "$MANIFEST"
+grep -o 'android:versionCode="[0-9]*"' "$MANIFEST" | head -1
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$AJ" \
-  --manifest "$ROOT/app/AndroidManifest.xml" -R "$OUT/res.zip" -A "$ROOT/app/assets" \
-  --java "$OUT/gen" --auto-add-overlay \
-  --version-code "$VERSION_CODE" --version-name "$VERSION_NAME"
+  --manifest "$MANIFEST" -R "$OUT/res.zip" -A "$ROOT/app/assets" \
+  --java "$OUT/gen" --auto-add-overlay
 
 javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$AJ" -classpath "$AJ" \
   -d "$OUT/classes" \
