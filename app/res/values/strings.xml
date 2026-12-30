@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">أسعار المعادي</string>
+    <string name="no_browser">لا يوجد متصفح على الجهاز لفتح الرابط.</string>
+    <string name="link_failed">تعذّر فتح الرابط.</string>
+    <string name="link_unsupported">هذا النوع من الروابط غير مدعوم.</string>
+    <string name="load_failed">تعذّر تحميل الصفحة.</string>
 </resources>

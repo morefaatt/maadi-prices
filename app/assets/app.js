@@ -71,7 +71,7 @@
                '<span class="price' + (it[1] === best ? ' best' : '') + '">' + money(it[1]) + '</span></div>';
         });
         h += '<div class="links">';
-        items.forEach(function (it) { h += '<a href="' + DOMAIN[it[0]] + it[3] + '" target="_blank" rel="noopener">افتح عند ' + esc(LABEL[it[0]]) + '</a>'; });
+        items.forEach(function (it) { h += '<a href="' + DOMAIN[it[0]] + it[3] + '">افتح عند ' + esc(LABEL[it[0]]) + '</a>'; });
         h += '</div></div>';
       });
     }
@@ -82,7 +82,7 @@
              '<div class="row"><span class="store">كارفور</span><span class="price best">' + money(of[1]) + '</span></div>' +
              '<div class="detail">' + esc(of[3]) + ' · صفحة ' + of[4] + ' من الكتالوج · العرض ساري حتى ' + shortDate(of[6]) +
              (of[2] ? ' · كان ' + of[2].toFixed(2) : '') + (of[5] ? ' · خصم ' + of[5] + '%' : '') + '</div>' +
-             '<div class="links"><a href="https://eg.ilofo.com/en/carrefour/catalogs/' + of[7] + '" target="_blank" rel="noopener">افتح كتالوج كارفور</a></div></div>';
+             '<div class="links"><a href="https://eg.ilofo.com/en/carrefour/catalogs/' + of[7] + '">افتح كتالوج كارفور</a></div></div>';
       });
     }
     if (s.length) {
@@ -90,7 +90,7 @@
       s.slice(0, 40).forEach(function (sg) {
         h += '<div class="item">' + nameBlock(sg[5], sg[0]) +
              '<div class="row"><span class="store">' + esc(LABEL[sg[1]]) + (sg[3] ? ' · ' + esc(sg[3]) : '') + '</span><span class="price">' + money(sg[2]) + '</span></div>' +
-             '<div class="links"><a href="' + DOMAIN[sg[1]] + sg[4] + '" target="_blank" rel="noopener">افتح عند ' + esc(LABEL[sg[1]]) + '</a></div></div>';
+             '<div class="links"><a href="' + DOMAIN[sg[1]] + sg[4] + '">افتح عند ' + esc(LABEL[sg[1]]) + '</a></div></div>';
       });
     }
     out.innerHTML = h;

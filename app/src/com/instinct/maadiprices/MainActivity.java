@@ -1,7 +1,12 @@
 package com.instinct.maadiprices;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.WebChromeClient;
+import android.widget.Toast;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -39,17 +44,45 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setSupportZoom(false);
+        // A plain chrome client: without one, a page that opens a window or shows a
+        // dialog has nowhere to go, and some WebView builds throw on that path.
+        web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                return serve(request.getUrl().getPath());
+                try {
+                    return serve(request.getUrl().getPath());
+                } catch (Throwable t) {
+                    return null;
+                }
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return openExternally(request.getUrl());
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return openExternally(parseUrl(url));
+            }
+
+            @Override
+            public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
+                // Never let a failed navigation take the app down; the page stays as it was.
+                if (failingUrl != null && failingUrl.startsWith(ORIGIN)) {
+                    say(getString(R.string.load_failed));
+                }
             }
 
             @Override
             public void onPageFinished(WebView view, String url) {
-                if (!refreshed) {
-                    refreshed = true;
-                    if (REMOTE_URL.length() > 0) fetchRemote();
+                try {
+                    if (!refreshed) {
+                        refreshed = true;
+                        if (REMOTE_URL.length() > 0) fetchRemote();
+                    }
+                } catch (Throwable ignored) {
                 }
             }
         });
@@ -139,6 +172,47 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /** Anything that is not the app's own page goes to the phone's browser. */
+    private boolean openExternally(Uri uri) {
+        if (uri == null) return true;
+        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
+        String host = uri.getHost() == null ? "" : uri.getHost();
+        if (host.equals("appassets.local")) return false;
+        if (!scheme.equals("http") && !scheme.equals("https")) {
+            say(getString(R.string.link_unsupported));
+            return true;
+        }
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            say(getString(R.string.no_browser));
+        } catch (Throwable t) {
+            say(getString(R.string.link_failed));
+        }
+        return true;
+    }
+
+    private static Uri parseUrl(String url) {
+        try {
+            return Uri.parse(url);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private void say(final String message) {
+        runOnUiThread(new Runnable() {
+            @Override public void run() {
+                try {
+                    Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show();
+                } catch (Throwable ignored) {
+                }
+            }
+        });
     }
 
     @Override

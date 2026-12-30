@@ -28,14 +28,18 @@ rm -rf "$OUT" && mkdir -p "$OUT/classes"
 
 cp "$ROOT/data/data.json" "$ROOT/app/assets/data.json"
 
+"$BT/aapt2" compile --dir "$ROOT/app/res" -o "$OUT/res.zip"
+mkdir -p "$OUT/gen"
+"$BT/aapt2" link -o "$OUT/base.apk" -I "$AJ" \
+  --manifest "$ROOT/app/AndroidManifest.xml" -R "$OUT/res.zip" -A "$ROOT/app/assets" \
+  --java "$OUT/gen" --auto-add-overlay
+
 javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$AJ" -classpath "$AJ" \
-  -d "$OUT/classes" "$ROOT/app/src/com/instinct/maadiprices/MainActivity.java"
+  -d "$OUT/classes" \
+  "$ROOT/app/src/com/instinct/maadiprices/MainActivity.java" \
+  $(find "$OUT/gen" -name 'R.java')
 
 "$BT/d8" --lib "$AJ" --min-api 21 --output "$OUT" $(find "$OUT/classes" -name '*.class')
-
-"$BT/aapt2" compile --dir "$ROOT/app/res" -o "$OUT/res.zip"
-"$BT/aapt2" link -o "$OUT/base.apk" -I "$AJ" \
-  --manifest "$ROOT/app/AndroidManifest.xml" -R "$OUT/res.zip" -A "$ROOT/app/assets" --auto-add-overlay
 
 cd "$OUT"
 cp base.apk unsigned.apk
