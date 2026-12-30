@@ -65,7 +65,17 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          # Someone may have pushed while this ran. Rebase the working tree onto the
+          # current remote and rebuild the commit there, so the push is always a
+          # fast-forward and the file we just crawled is the one that lands.
+          git fetch origin main
+          git reset --mixed "origin/main"
           git add data/data.json
+          if git diff --cached --quiet; then
+            echo "the fresh dataset matches what is already published"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           git commit -F /tmp/summary.txt
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
