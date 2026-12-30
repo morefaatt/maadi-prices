@@ -1,0 +1,79 @@
+name: nightly-refresh
+
+# 03:00 UTC = 05:00 Cairo
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Remember what was published last time
+        id: before
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          counts = {}
+          if os.path.exists('data/data.json'):
+              counts = json.load(open('data/data.json')).get('counts', {})
+          print("counts=" + json.dumps(counts, separators=(',', ':')))
+          PY
+
+      - name: Crawl both stores
+        run: python scripts/crawl.py
+
+      - name: Build the dataset
+        run: python scripts/build_data.py
+
+      - name: Commit the fresh dataset
+        id: commit
+        run: |
+          git config user.name "maadi-refresh"
+          git config user.email "maadi-refresh@users.noreply.github.com"
+          python - <<'PY' > /tmp/summary.txt
+          import json
+          before = json.loads('''${{ steps.before.outputs.counts }}''' or '{}')
+          after = json.load(open('data/data.json')).get('counts', {})
+          lines = [f"read {json.load(open('data/data.json'))['read']}"]
+          for k in ('spinneys', 'seoudi', 'matched', 'offers'):
+              b, a = before.get(k), after.get(k)
+              if b is None:
+                  lines.append(f"{k}: {a}")
+              else:
+                  lines.append(f"{k}: {b} -> {a} ({a - b:+d})")
+          print("\n".join(lines))
+          PY
+          cat /tmp/summary.txt
+          if git diff --quiet -- data/data.json; then
+            echo "no change in the dataset"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git add data/data.json
+          git commit -F /tmp/summary.txt
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Say what happened
+        if: always()
+        run: |
+          echo "### Nightly refresh" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat /tmp/summary.txt >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "no summary produced" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"

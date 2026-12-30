@@ -1,0 +1,154 @@
+"""Turn the crawled catalogues plus the extracted flyer offers into data/data.json.
+
+Guards the published file: if a store comes back materially thinner than the last
+published run, this exits non-zero and leaves the previous data.json untouched.
+"""
+import json, os, re, sys, datetime, collections
+
+STOP = set('''the of with and for in on pack pcs piece pieces ea each x free new offer promo value family size giant mini
+plus ml gr gm g kg l lt ltr litre liter litres liters cl oz pkt packet bag box bottle jar can tin tub sachet'''.split())
+EXCL = ('electronics', 'appliances', 'mobile', 'tv', 'furniture', 'toys', 'home-', 'kitchen-ware',
+        'sports', 'fashion', 'clothing', 'stationery', 'beauty', 'health-beauty', 'automotive')
+DOMAIN = {'spinneys': 'https://spinneys-egypt.com/en/', 'seoudi': 'https://seoudisupermarket.com/en/'}
+THIN_FLOOR = 0.90   # a store may lose at most 10% of its products before we refuse to publish
+
+
+def parse_size(name, attrs):
+    t = name.lower()
+    vw = (attrs or {}).get('volume_or_weight')
+    m = re.search(r'([\d.]+)\s*([a-zA-Z]+)', vw) if vw else None
+    if not m:
+        m = re.search(r'([\d.]+)\s*(kg|kgs|kilo|kilos|g|gm|gms|gr|grm|grams?|gram|ml|l|ltr|litre|liter|liters|litres|cl)\b', t)
+    if m:
+        v, u = float(m.group(1)), m.group(2).lower()
+        if u in ('kg', 'kgs', 'kilo', 'kilos'): return round(v * 1000, 1), 'g'
+        if u in ('g', 'gm', 'gms', 'gr', 'grm', 'gram', 'grams'): return round(v, 1), 'g'
+        if u in ('l', 'ltr', 'litre', 'liter', 'liters', 'litres'): return round(v * 1000, 1), 'ml'
+        if u == 'cl': return round(v * 10, 1), 'ml'
+        if u == 'ml': return round(v, 1), 'ml'
+    m2 = re.search(r'([\d.]+)\s*(pcs|pieces?|tea\s*bags?|bags?|tabs?|tablets?|caps|capsules?|rolls?|sheets?|wipes?|sachets?|cups?)\b', t)
+    if m2:
+        return float(m2.group(1)), 'ct'
+    return None, None
+
+
+def core(name):
+    t = re.sub(r'[^a-z0-9\s]', ' ', name.lower())
+    toks = [w for w in t.split() if w not in STOP and len(w) > 1 and not re.fullmatch(r'[\d.]+', w)]
+    return ' '.join(sorted(set(toks)))
+
+
+def keep(r):
+    return not any(x in r['cat'].lower() for x in EXCL)
+
+
+def main():
+    prods = []
+    per_store = {}
+    for store in ('spinneys', 'seoudi'):
+        path = f'data/{store}.jsonl'
+        if not os.path.exists(path):
+            print(f"missing {path}", file=sys.stderr)
+            return 3
+        seen = {}
+        for line in open(path):
+            r = json.loads(line)
+            k = r.get('sku')
+            if k not in seen:
+                seen[k] = r
+        per_store[store] = len(seen)
+        for r in seen.values():
+            if not keep(r) or not r.get('price'):
+                continue
+            sv, su = parse_size(r['name'], r.get('attrs'))
+            brand = ((r.get('attrs') or {}).get('product_brand_id') or '').strip()
+            key = f"{brand.lower()}|{core(r['name'])}|{sv}{su}" if (brand and sv) else None
+            prods.append({
+                'n': r['name'],
+                'ar': ((r.get('attrs') or {}).get('localized_name') or '').strip(),
+                's': store,
+                'p': r['price'],
+                'sz': (f"{sv:g}{su}" if sv else ''),
+                'path': r['url_key'],
+                'k': key,
+            })
+
+    groups = collections.defaultdict(list)
+    for x in prods:
+        if x['k']:
+            groups[x['k']].append(x)
+
+    out_groups, conflicts = [], 0
+    for key, arr in groups.items():
+        by_store = collections.defaultdict(list)
+        for x in arr:
+            by_store[x['s']].append(x)
+        if len(by_store) < 2:
+            continue
+        bad, items = False, []
+        for store, lst in by_store.items():
+            prices = [a['p'] for a in lst]
+            if len(lst) > 1 and max(prices) / max(min(prices), 0.01) > 1.5:
+                bad = True
+            items.append(min(lst, key=lambda a: a['p']))
+        if bad:
+            conflicts += 1
+            continue
+        items.sort(key=lambda a: a['p'])
+        ar = next((i['ar'] for i in items if i['ar']), '')
+        out_groups.append([items[0]['n'], [[i['s'], i['p'], i['sz'], i['path']] for i in items], ar])
+
+    seen_singles = {}
+    for x in prods:
+        k = (x['s'], x['n'].strip().lower())
+        if k not in seen_singles or x['p'] < seen_singles[k]['p']:
+            seen_singles[k] = x
+    singles = [[x['n'], x['s'], x['p'], x['sz'], x['path'], x['ar']] for x in seen_singles.values()]
+
+    rows = []
+    for f in sorted(os.listdir('offers')):
+        if not f.endswith('.json'):
+            continue
+        o = json.load(open(os.path.join('offers', f)))
+        for r in o['rows']:
+            rows.append([r['name'], r['price'], r.get('was'), r['pack'], r['p'], r.get('off'),
+                         o['valid_to'], o['catalog_id'], r.get('name_ar', '')])
+    best = {}
+    for r in rows:
+        k = (r[0].lower(), r[1], r[3])
+        if k not in best or r[6] > best[k][6]:
+            best[k] = r
+    offers = sorted(best.values(), key=lambda r: (r[6], r[0]))
+
+    # guard: never publish a materially thinner file than the last one
+    prev_counts = {}
+    if os.path.exists('data/data.json'):
+        try:
+            prev_counts = json.load(open('data/data.json')).get('counts', {})
+        except Exception:
+            prev_counts = {}
+    thin = []
+    for store, n in per_store.items():
+        before = prev_counts.get(store)
+        if before and n < before * THIN_FLOOR:
+            thin.append(f"{store}: {n} now vs {before} last run")
+    if thin:
+        print("REFUSING TO PUBLISH, crawl came back thin:", file=sys.stderr)
+        for line in thin:
+            print("  " + line, file=sys.stderr)
+        return 4
+
+    read = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).strftime('%d %b %Y, %H:%M')
+    data = {'read': read, 'g': out_groups, 's': singles, 'o': offers,
+            'counts': dict(per_store, offers=len(offers), matched=len(out_groups))}
+    with open('data/data.json', 'w', encoding='utf-8') as fh:
+        fh.write(json.dumps(data, ensure_ascii=False, separators=(',', ':')))
+
+    print(f"spinneys {per_store.get('spinneys')} products, seoudi {per_store.get('seoudi')} products")
+    print(f"{len(out_groups)} matched across stores, {conflicts} dropped for conflicting prices, "
+          f"{len(singles)} single-store rows, {len(offers)} flyer offers")
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
