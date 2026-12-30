@@ -22,7 +22,7 @@ import java.util.Map;
 public class MainActivity extends Activity {
 
     /** Public dataset URL. Empty means the app runs on its bundled copy only. */
-    private static final String REMOTE_URL = "";
+    private static final String REMOTE_URL = "https://raw.githubusercontent.com/morefaatt/maadi-prices/main/data/data.json";
 
     private static final String ORIGIN = "https://appassets.local/";
     private static final String CACHE_FILE = "dataset.json";
