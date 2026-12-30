@@ -16,9 +16,9 @@ THIN_FLOOR = 0.90   # a store may lose at most 10% of its products before we ref
 def parse_size(name, attrs):
     t = name.lower()
     vw = (attrs or {}).get('volume_or_weight')
-    m = re.search(r'([\d.]+)\s*([a-zA-Z]+)', vw) if vw else None
+    m = re.search(r'(\d+(?:\.\d+)?)\s*([a-zA-Z]+)', vw) if vw else None
     if not m:
-        m = re.search(r'([\d.]+)\s*(kg|kgs|kilo|kilos|g|gm|gms|gr|grm|grams?|gram|ml|l|ltr|litre|liter|liters|litres|cl)\b', t)
+        m = re.search(r'(\d+(?:\.\d+)?)\s*(kg|kgs|kilo|kilos|g|gm|gms|gr|grm|grams?|gram|ml|l|ltr|litre|liter|liters|litres|cl)\b', t)
     if m:
         v, u = float(m.group(1)), m.group(2).lower()
         if u in ('kg', 'kgs', 'kilo', 'kilos'): return round(v * 1000, 1), 'g'
@@ -26,7 +26,7 @@ def parse_size(name, attrs):
         if u in ('l', 'ltr', 'litre', 'liter', 'liters', 'litres'): return round(v * 1000, 1), 'ml'
         if u == 'cl': return round(v * 10, 1), 'ml'
         if u == 'ml': return round(v, 1), 'ml'
-    m2 = re.search(r'([\d.]+)\s*(pcs|pieces?|tea\s*bags?|bags?|tabs?|tablets?|caps|capsules?|rolls?|sheets?|wipes?|sachets?|cups?)\b', t)
+    m2 = re.search(r'(\d+(?:\.\d+)?)\s*(pcs|pieces?|tea\s*bags?|bags?|tabs?|tablets?|caps|capsules?|rolls?|sheets?|wipes?|sachets?|cups?)\b', t)
     if m2:
         return float(m2.group(1)), 'ct'
     return None, None
