@@ -14,7 +14,8 @@ CATS = 'query{categories(filters:{},pageSize:400){items{uid name url_path level 
 PRODS = ('query($c:String!,$n:Int!,$p:Int!){products(filter:{category_uid:{eq:$c}},pageSize:$n,currentPage:$p)'
          '{total_count items{name sku url_key stock_status '
          'price_range{minimum_price{final_price{value currency} regular_price{value}}} special_price '
-         'attributes{label value key} ... on SimpleProduct{weight} ... on ConfigurableProduct{weight}}}}')
+         'attributes{label value key} thumbnail{url} small_image{url} '
+ '... on SimpleProduct{weight} ... on ConfigurableProduct{weight}}}}')
 
 lock = threading.Lock()
 
@@ -82,6 +83,7 @@ def crawl(store, workers=5, delay=0.5, page_size=200):
                     'price': (mp.get('final_price') or {}).get('value'),
                     'regular': (mp.get('regular_price') or {}).get('value'),
                     'special': it.get('special_price'), 'weight': it.get('weight'),
+                    'image': ((it.get('thumbnail') or {}).get('url') or (it.get('small_image') or {}).get('url') or ''),
                     'attrs': {a['key']: a['value'] for a in (it.get('attributes') or [])},
                 })
             if len(pr['items']) < page_size or page * page_size >= pr['total_count']:

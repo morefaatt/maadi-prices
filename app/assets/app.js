@@ -43,8 +43,11 @@
     document.getElementById('status').innerHTML = '<div class="note">المتجران يُقرآن من صفحات كتالوجاتهما كل ليلة. كارفور مضاف من كتالوجاته المطبوعة، فصفوفه أسعار عروض لها تاريخ انتهاء وليست أسعار الرف. الأسماء العربية من كتالوج سعودي ومن كتالوجات كارفور؛ سبينس ينشر الإنجليزية فقط.</div>';
   }
 
-  function nameBlock(ar, en) {
-    return '<div class="name">' + esc(ar || en) + '</div>' + (ar ? '<div class="en">' + esc(en) + '</div>' : '');
+  function nameBlock(ar, en, img) {
+    var thumb = img ? '<img class="thumb" src="' + esc(img) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '';
+    return '<div class="head">' + thumb + '<div class="names">' +
+      '<div class="name">' + esc(ar || en) + '</div>' +
+      (ar ? '<div class="en">' + esc(en) + '</div>' : '') + '</div></div>';
   }
 
   function render(q) {
@@ -65,7 +68,7 @@
       g.slice(0, 25).forEach(function (grp) {
         var items = grp[1].slice().sort(function (a, b) { return a[1] - b[1]; });
         var best = items[0][1];
-        h += '<div class="item">' + nameBlock(grp[2], grp[0]);
+        h += '<div class="item">' + nameBlock(grp[2], grp[0], grp[3]);
         items.forEach(function (it) {
           h += '<div class="row"><span class="store">' + esc(LABEL[it[0]]) + (it[2] ? ' · ' + esc(it[2]) : '') + '</span>' +
                '<span class="price' + (it[1] === best ? ' best' : '') + '">' + money(it[1]) + '</span></div>';
@@ -88,7 +91,7 @@
     if (s.length) {
       h += '<h2>متوفر في متجر واحد</h2>';
       s.slice(0, 40).forEach(function (sg) {
-        h += '<div class="item">' + nameBlock(sg[5], sg[0]) +
+        h += '<div class="item">' + nameBlock(sg[5], sg[0], sg[6]) +
              '<div class="row"><span class="store">' + esc(LABEL[sg[1]]) + (sg[3] ? ' · ' + esc(sg[3]) : '') + '</span><span class="price">' + money(sg[2]) + '</span></div>' +
              '<div class="links"><a href="' + DOMAIN[sg[1]] + sg[4] + '">افتح عند ' + esc(LABEL[sg[1]]) + '</a></div></div>';
       });

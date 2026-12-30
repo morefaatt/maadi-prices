@@ -70,6 +70,7 @@ def main():
                 'p': r['price'],
                 'sz': (f"{sv:g}{su}" if sv else ''),
                 'path': r['url_key'],
+                'img': r.get('image') or '',
                 'k': key,
             })
 
@@ -96,14 +97,15 @@ def main():
             continue
         items.sort(key=lambda a: a['p'])
         ar = next((i['ar'] for i in items if i['ar']), '')
-        out_groups.append([items[0]['n'], [[i['s'], i['p'], i['sz'], i['path']] for i in items], ar])
+        out_groups.append([items[0]['n'], [[i['s'], i['p'], i['sz'], i['path']] for i in items], ar,
+                           next((i['img'] for i in items if i.get('img')), '')])
 
     seen_singles = {}
     for x in prods:
         k = (x['s'], x['n'].strip().lower())
         if k not in seen_singles or x['p'] < seen_singles[k]['p']:
             seen_singles[k] = x
-    singles = [[x['n'], x['s'], x['p'], x['sz'], x['path'], x['ar']] for x in seen_singles.values()]
+    singles = [[x['n'], x['s'], x['p'], x['sz'], x['path'], x['ar'], x.get('img', '')] for x in seen_singles.values()]
 
     rows = []
     for f in sorted(os.listdir('offers')):
@@ -132,6 +134,9 @@ def main():
         before = prev_counts.get(store)
         if before and n < before * THIN_FLOOR:
             thin.append(f"{store}: {n} now vs {before} last run")
+    before_matched = prev_counts.get('matched')
+    if before_matched and len(out_groups) < before_matched * THIN_FLOOR:
+        thin.append(f"cross-store matches: {len(out_groups)} now vs {before_matched} last run")
     if thin:
         print("REFUSING TO PUBLISH, crawl came back thin:", file=sys.stderr)
         for line in thin:
