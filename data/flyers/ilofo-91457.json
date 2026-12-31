@@ -1,0 +1,134 @@
+{
+ "catalog_id": "ilofo-91457",
+ "store": "bim",
+ "type": "flyer",
+ "title": "عروض بيم ماركت مصر من ٣١ ديسمبر ٢٠٢٦ حتى ٢ يناير ٢٠٢٧ عروض المنظفات والورقيات",
+ "valid_from": "2026-12-31",
+ "valid_to": "2027-01-02",
+ "url": "https://eg.ilofo.com/bim/catalogs/91457",
+ "image": "https://cdn.ilofo.com/img/1200x800/storage/catalogs/img/91457/3ef825cff5c4e87e1798672453.jpg",
+ "read_at": "2026-12-31T15:33:00+02:00",
+ "source": "flyer",
+ "rows": [
+  {
+   "p": 1,
+   "cat": "cleaning",
+   "name": "",
+   "name_ar": "ارت ماتيك مسحوق غسيل ٢.٥ كجم",
+   "pack": "2.5 كجم",
+   "price": 139.0,
+   "was": 149.0,
+   "off": 7
+  },
+  {
+   "p": 1,
+   "cat": "cleaning",
+   "name": "Ariel",
+   "name_ar": "اريال مسحوق غسيل ٤ كجم",
+   "pack": "4 كجم",
+   "price": 238.0,
+   "was": 272.0,
+   "off": 12
+  },
+  {
+   "p": 1,
+   "cat": "cleaning",
+   "name": "Tide",
+   "name_ar": "تايد مسحوق غسيل ٨ كجم",
+   "pack": "8 كجم",
+   "price": 429.0,
+   "was": 489.0,
+   "off": 12
+  },
+  {
+   "p": 1,
+   "cat": "cleaning",
+   "name": "",
+   "name_ar": "فليت منظف أرضيات ١ لتر",
+   "pack": "1 لتر",
+   "price": 73.0,
+   "was": 78.0,
+   "off": 6
+  },
+  {
+   "p": 1,
+   "cat": "cleaning",
+   "name": "",
+   "name_ar": "كلور ٤ لتر",
+   "pack": "4 لتر",
+   "price": 49.0,
+   "was": 59.0,
+   "off": 17
+  },
+  {
+   "p": 1,
+   "cat": "cleaning",
+   "name": "FBA",
+   "name_ar": "منظف اطباق ٢ كجم",
+   "pack": "2 كجم",
+   "price": 108.0,
+   "was": 148.0,
+   "off": 26
+  },
+  {
+   "p": 1,
+   "cat": "household",
+   "name": "",
+   "name_ar": "مستر جريل مسند اطباق",
+   "pack": "",
+   "price": 22.95,
+   "was": 24.95,
+   "off": 8
+  },
+  {
+   "p": 1,
+   "cat": "household",
+   "name": "Mr Green",
+   "name_ar": "مستر جرين اسفنجة اطباق",
+   "pack": "",
+   "price": 29.95,
+   "was": 32.95,
+   "off": 9
+  },
+  {
+   "p": 1,
+   "cat": "paper",
+   "name": "Familia",
+   "name_ar": "فاميليا مناديل مطبخ رول",
+   "pack": "",
+   "price": 63.95,
+   "was": 89.0,
+   "off": 29
+  },
+  {
+   "p": 1,
+   "cat": "paper",
+   "name": "Fine",
+   "name_ar": "فاين مناديل ورق ٤ رول",
+   "pack": "4 رول",
+   "price": 139.0,
+   "was": 169.0,
+   "off": 18
+  },
+  {
+   "p": 1,
+   "cat": "paper",
+   "name": "Familia",
+   "name_ar": "فاميليا مناديل تواليت ٤ رول",
+   "pack": "4 رول",
+   "price": 123.0,
+   "was": 139.0,
+   "off": 11
+  },
+  {
+   "p": 1,
+   "cat": "paper",
+   "name": "Classy",
+   "name_ar": "كلاسي مناديل مطبخ",
+   "pack": "",
+   "price": 59.95,
+   "was": 74.95,
+   "off": 20
+  }
+ ]
+}
