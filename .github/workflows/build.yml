@@ -31,7 +31,11 @@ jobs:
           VERSION_CODE: ${{ github.run_number }}
           VERSION_NAME: '1.${{ github.run_number }}'
         run: bash scripts/build-apk.sh
+      # A push only compiles, so a broken build is caught early. A version is cut
+      # only when someone dispatches the workflow on purpose (the nightly job does),
+      # never as a side effect of a commit.
       - name: Publish release
+        if: github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
