@@ -39,9 +39,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Maadi prices build ${{ github.run_number }}
+          name: Cairo prices build ${{ github.run_number }}
           files: maadi-prices.apk
           body: |
-            أسعار البقالة في المعادي — APK مبني آليًا.
+            أسعار البقالة في القاهرة — APK مبني آليًا.
             versionCode ${{ github.run_number }} · signed with the project key, installs over the previous build.
             Dataset read date is on every row inside the app.
