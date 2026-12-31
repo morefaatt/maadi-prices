@@ -141,7 +141,24 @@ def main():
         k = (x['s'], x['n'].strip().lower())
         if k not in seen_singles or x['p'] < seen_singles[k]['p']:
             seen_singles[k] = x
-    singles = [[x['n'], x['s'], x['p'], x['sz'], x['path'], x['ar'], x.get('img', ''), x['c']] for x in seen_singles.values()]
+    # Interleave the single-store rows by store instead of writing one store's whole
+    # catalogue after another. The app shows the head of this list, so store-major
+    # order meant a category or a search only ever showed the first store in the file.
+    per_store_rows = collections.defaultdict(list)
+    for x in seen_singles.values():
+        per_store_rows[x['s']].append([x['n'], x['s'], x['p'], x['sz'], x['path'], x['ar'], x.get('img', ''), x['c']])
+    order = [s for s in STORES if s in per_store_rows] + [s for s in per_store_rows if s not in STORES]
+    singles, i = [], 0
+    while True:
+        added = False
+        for store in order:
+            rows = per_store_rows[store]
+            if i < len(rows):
+                singles.append(rows[i])
+                added = True
+        if not added:
+            break
+        i += 1
 
     # category ids follow the taxonomy order so a row's id never shifts between runs
     order = [k for k, _ar, _w in TAXONOMY] + [OTHER[0]]

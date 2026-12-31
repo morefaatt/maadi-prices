@@ -95,12 +95,13 @@
       h += '<div class="catbar"><button class="back" id="backcats">كل الأقسام</button>' +
            '<span class="cat-title">' + esc(catName(cat)) + '</span></div>';
     }
-    h += '<div class="count">' + (terms.length ? '' : '') + g.length + ' متطابق في أكثر من متجر، ' + s.length + ' متوفر في متجر واحد.</div>';
+    h += '<div class="count">' + (terms.length ? '' : '') + g.length + ' متطابق في أكثر من متجر، ' + s.length + ' متوفر في متجر واحد.' +
+         (cat >= 0 && (g.length > 400 || s.length > 400) ? ' يُعرض أول ٤٠٠ من كل نوع؛ استخدم البحث لتحصيل ما تريد.' : '') + '</div>';
     if (!g.length && !o.length && !s.length) { out.innerHTML = '<div class="empty">لا يوجد منتج يطابق «' + esc(q.trim()) + '». جرّب كلمة أقصر أو كما يكتبها المتجر.</div>'; return; }
 
     if (g.length) {
       h += '<h2>نفس المنتج في أكثر من متجر</h2>';
-      g.slice(0, cat >= 0 ? 120 : 25).forEach(function (grp) {
+      g.slice(0, cat >= 0 ? 400 : 25).forEach(function (grp) {
         var items = grp[1].slice().sort(function (a, b) { return a[1] - b[1]; });
         var best = items[0][1];
         h += '<div class="item">' + nameBlock(grp[2], grp[0], grp[3]);
@@ -115,7 +116,7 @@
     }
     if (s.length) {
       h += '<h2>متوفر في متجر واحد</h2>';
-      s.slice(0, cat >= 0 ? 160 : 40).forEach(function (sg) {
+      s.slice(0, cat >= 0 ? 400 : 40).forEach(function (sg) {
         h += '<div class="item">' + nameBlock(sg[5], sg[0], sg[6]) +
              '<div class="row"><span class="store">' + esc(LABEL[sg[1]]) + (sg[3] ? ' · ' + esc(sg[3]) : '') + '</span><span class="price">' + money(sg[2]) + '</span></div>' +
              '<div class="links"><a href="' + DOMAIN[sg[1]] + sg[4] + '">افتح عند ' + esc(LABEL[sg[1]]) + '</a></div></div>';
@@ -136,15 +137,25 @@
     if (b) {
       cat = parseInt(b.getAttribute('data-cat'), 10);
       document.getElementById('q').value = '';
+      try { history.pushState({ cat: cat }, '', '#' + cat); } catch (err) {}
       render('');
       window.scrollTo(0, 0);
       return;
     }
     if (e.target && e.target.id === 'backcats') {
-      cat = -1;
-      render('');
-      window.scrollTo(0, 0);
+      // go back through the same history entry, so the phone's back button and this
+      // button do the same thing
+      if (history.state && typeof history.state.cat === 'number') { history.back(); }
+      else { cat = -1; render(''); window.scrollTo(0, 0); }
     }
+  });
+
+  window.addEventListener('popstate', function (ev) {
+    var st = ev.state;
+    cat = st && typeof st.cat === 'number' ? st.cat : -1;
+    if (cat < 0) { document.getElementById('q').value = ''; }
+    render(document.getElementById('q').value);
+    window.scrollTo(0, 0);
   });
 
   function boot() {
