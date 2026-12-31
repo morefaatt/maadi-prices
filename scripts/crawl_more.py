@@ -191,12 +191,19 @@ def crawl_magento(store, budget=0, workers=8, page_size=200):
         write_part(store, cat['uid'], rows)
 
     run_pool(todo, work, workers=workers, budget=budget)
+    remaining = [c for uid, c in leaves if not have(store, uid)]
+    if remaining and budget == 0:
+        # one more pass for whatever failed on a transient error
+        print(f"{store}: retrying {len(remaining)} categories", flush=True)
+        run_pool(remaining, work, workers=max(2, workers // 2), budget=0)
+        remaining = [c for uid, c in leaves if not have(store, uid)]
     for e in errors[:5]:
         print('  error:', e, flush=True)
-    remaining = [uid for uid, _ in leaves if not have(store, uid)]
     if remaining:
-        print(f"{store}: {len(remaining)} categories still to fetch", flush=True)
-        return None
+        # merge what we have: build_data's thin guard is what decides whether a
+        # partial crawl is good enough to publish, and a store that is missing
+        # entirely would block every other store's fresh prices.
+        print(f"{store}: {len(remaining)} categories could not be read, merging the rest", flush=True)
     return merge(store, [uid for uid, _ in leaves])
 
 
@@ -233,9 +240,12 @@ def crawl_metro(budget=0, workers=10):
 
     run_pool(todo, work, workers=workers, budget=budget)
     remaining = [k for k in keys if not have('metro', k)]
+    if remaining and budget == 0:
+        print(f"metro: retrying {len(remaining)} pages", flush=True)
+        run_pool(remaining, work, workers=max(2, workers // 2), budget=0)
+        remaining = [k for k in keys if not have('metro', k)]
     if remaining:
-        print(f"metro: {len(remaining)} pages still to fetch", flush=True)
-        return None
+        print(f"metro: {len(remaining)} pages could not be read, merging the rest", flush=True)
     return merge('metro', keys)
 
 
