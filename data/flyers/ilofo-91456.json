@@ -1,0 +1,104 @@
+{
+ "catalog_id": "ilofo-91456",
+ "store": "bim",
+ "type": "flyer",
+ "title": "عروض بيم ماركت مصر من ٣١ ديسمبر ٢٠٢٦ حتى ٢ يناير ٢٠٢٧ عروض اللحوم البلدي",
+ "valid_from": "2026-12-31",
+ "valid_to": "2027-01-02",
+ "url": "https://eg.ilofo.com/bim/catalogs/91456",
+ "image": "https://cdn.ilofo.com/img/1200x800/storage/catalogs/img/91456/f237eaea50af80331798672410.jpg",
+ "read_at": "2026-12-31T16:04:00+02:00",
+ "source": "flyer",
+ "rows": [
+  {
+   "p": 1,
+   "cat": "meat",
+   "name": "Chef Meat",
+   "name_ar": "شيف ميت لحم طازج طلبات بلدي",
+   "pack": "",
+   "price": 226.0,
+   "was": 244.0,
+   "off": 7
+  },
+  {
+   "p": 1,
+   "cat": "meat",
+   "name": "",
+   "name_ar": "شيف ميت لحمة مفرومة بلدي",
+   "pack": "",
+   "price": 254.0,
+   "was": 269.0,
+   "off": 6
+  },
+  {
+   "p": 1,
+   "cat": "meat",
+   "name": "",
+   "name_ar": "شيف ميت لحم بلدي طازج ١ كجم",
+   "pack": "1 كجم",
+   "price": 294.0,
+   "was": 316.0,
+   "off": 7
+  },
+  {
+   "p": 1,
+   "cat": "meat",
+   "name": "",
+   "name_ar": "شيف ميت لحم مفروم بالليمون الفاخر",
+   "pack": "",
+   "price": 228.0,
+   "was": 239.0,
+   "off": 5
+  },
+  {
+   "p": 1,
+   "cat": "meat",
+   "name": "",
+   "name_ar": "شيف ميت لحم مفروم اقتصادي بقري",
+   "pack": "",
+   "price": 209.0,
+   "was": 214.0,
+   "off": 2
+  },
+  {
+   "p": 1,
+   "cat": "meat",
+   "name": "",
+   "name_ar": "شيف ميت لحمة بلدي كندوز",
+   "pack": "",
+   "price": 284.0,
+   "was": 299.0,
+   "off": 6
+  },
+  {
+   "p": 1,
+   "cat": "meat",
+   "name": "",
+   "name_ar": "شيف ميت لحمة بلدي بتلو",
+   "pack": "",
+   "price": 284.0,
+   "was": 299.0,
+   "off": 6
+  },
+  {
+   "p": 1,
+   "cat": "meat",
+   "name": "",
+   "name_ar": "شيف ميت بتلو بلدي عجالي",
+   "pack": "",
+   "price": 284.0,
+   "was": 299.0,
+   "off": 6
+  },
+  {
+   "p": 1,
+   "cat": "meat",
+   "name": "",
+   "name_ar": "شيف ميت بتلو بلدي ممتاز",
+   "pack": "",
+   "price": 284.0,
+   "was": 299.0,
+   "off": 6
+  }
+ ]
+}
