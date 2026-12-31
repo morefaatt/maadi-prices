@@ -47,7 +47,9 @@
     // Every store the data actually has, in a fixed order, never a silent subset.
     var have = D.counts || {};
     STORES = ORDER.filter(function (k) { return have[k]; });
-    Object.keys(have).forEach(function (k) { if (have[k] && STORES.indexOf(k) < 0) STORES.push(k); });
+    Object.keys(have).forEach(function (k) {
+      if (have[k] && LABEL[k] && STORES.indexOf(k) < 0) STORES.push(k);
+    });
     $('fact').textContent = 'أسعار القاهرة · ' + STORES.length + ' متاجر · قراءة ' + friendly(D.read);
     var names = STORES.map(function (k) { return LABEL[k] || k; }).join('، ');
     $('foot').innerHTML = 'الأسعار أسعار القاهرة، مقروءة آليًا من كتالوجات المتاجر العلنية في ' + esc(friendly(D.read)) + '. '
