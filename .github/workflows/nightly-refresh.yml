@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: nightly-refresh
@@ -82,6 +83,15 @@ jobs:
           git commit -F /tmp/summary.txt
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Rebuild the app so its bundled copy is fresh
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A push made with the workflow token does not trigger other workflows,
+          # so ask the APK build to run itself.
+          gh workflow run build.yml --ref main
 
       - name: Say what happened
         if: always()
