@@ -92,6 +92,26 @@
     return out;
   }
 
+  // The same idea for matched pairs: group them by the store that is cheapest in each
+  // pair, so the top of the list is not one store pair repeated.
+  function mixGroups(groups, limit) {
+    var buckets = {}, order = [], out = [], k;
+    groups.forEach(function (g) {
+      var key = g[1] && g[1][0] ? g[1][0][0] : '?';
+      if (!buckets[key]) { buckets[key] = []; order.push(key); }
+      buckets[key].push(g);
+    });
+    var i = 0, added = true;
+    while (added && out.length < limit) {
+      added = false;
+      for (k = 0; k < order.length && out.length < limit; k++) {
+        if (i < buckets[order[k]].length) { out.push(buckets[order[k]][i]); added = true; }
+      }
+      i++;
+    }
+    return out;
+  }
+
   function nameBlock(ar, en, img) {
     var thumb = img ? '<img class="thumb" src="' + esc(img) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '';
     return '<div class="head">' + thumb + '<div class="names">' +
@@ -121,7 +141,7 @@
 
     if (g.length) {
       h += '<h2>نفس المنتج في أكثر من متجر</h2>';
-      g.slice(0, cat >= 0 ? 400 : 25).forEach(function (grp) {
+      mixGroups(g, cat >= 0 ? 400 : 25).forEach(function (grp) {
         var items = grp[1].slice().sort(function (a, b) { return a[1] - b[1]; });
         var best = items[0][1];
         h += '<div class="item">' + nameBlock(grp[2], grp[0], grp[3]);
