@@ -1,2 +1,4 @@
 .build/
 *.apk
+data/parts/
+scripts/__pycache__/

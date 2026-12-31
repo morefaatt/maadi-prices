@@ -35,8 +35,10 @@ jobs:
           print("counts=" + json.dumps(counts, separators=(',', ':')))
           PY
 
-      - name: Crawl both stores
-        run: python scripts/crawl.py
+      - name: Crawl the catalogues
+        run: |
+          python scripts/crawl.py
+          python scripts/crawl_more.py
 
       - name: Build the dataset
         run: python scripts/build_data.py
@@ -51,7 +53,8 @@ jobs:
           before = json.loads('''${{ steps.before.outputs.counts }}''' or '{}')
           after = json.load(open('data/data.json')).get('counts', {})
           lines = [f"read {json.load(open('data/data.json'))['read']}"]
-          for k in ('spinneys', 'seoudi', 'matched', 'offers'):
+          keys = [k for k in after if k not in ('matched', 'offers')] + ['matched', 'offers']
+          for k in keys:
               b, a = before.get(k), after.get(k)
               if b is None:
                   lines.append(f"{k}: {a}")

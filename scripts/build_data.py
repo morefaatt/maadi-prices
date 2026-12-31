@@ -2,14 +2,28 @@
 
 Guards the published file: if a store comes back materially thinner than the last
 published run, this exits non-zero and leaves the previous data.json untouched.
+
+Stores are Cairo prices. No store asks for an address for the catalogues we read;
+where one does, the reference district is recorded in the file as `ref` so a price
+can be reproduced, and the app shows only "Cairo".
 """
 import json, os, re, sys, datetime, collections
 
 STOP = set('''the of with and for in on pack pcs piece pieces ea each x free new offer promo value family size giant mini
 plus ml gr gm g kg l lt ltr litre liter litres liters cl oz pkt packet bag box bottle jar can tin tub sachet'''.split())
+GENERIC_BRAND = set('''the fresh imported new large small mini family value pack organic local egyptian premium
+selected best offer special frozen ready cooked plain natural pure original classic gold silver'''.split())
 EXCL = ('electronics', 'appliances', 'mobile', 'tv', 'furniture', 'toys', 'home-', 'kitchen-ware',
-        'sports', 'fashion', 'clothing', 'stationery', 'beauty', 'health-beauty', 'automotive')
-DOMAIN = {'spinneys': 'https://spinneys-egypt.com/en/', 'seoudi': 'https://seoudisupermarket.com/en/'}
+        'sports', 'fashion', 'clothing', 'stationery', 'beauty', 'health-beauty', 'automotive',
+        'jewelry', 'sacrifice', 'sheep', 'christmas', 'floaties')
+STORES = ('spinneys', 'seoudi', 'hyperone', 'gourmet', 'metro')
+DOMAIN = {
+    'spinneys': 'https://spinneys-egypt.com/en/',
+    'seoudi': 'https://seoudisupermarket.com/en/',
+    'hyperone': 'https://www.hyperone.com.eg/en/product/',
+    'gourmet': 'https://gourmetegypt.com/',
+    'metro': 'https://egypt.metro-markets.com/product/',
+}
 THIN_FLOOR = 0.90   # a store may lose at most 10% of its products before we refuse to publish
 
 
@@ -39,13 +53,31 @@ def core(name):
 
 
 def keep(r):
-    return not any(x in r['cat'].lower() for x in EXCL)
+    return not any(x in (r.get('cat') or '').lower() for x in EXCL)
+
+
+def brand_of(r):
+    """The brand as the store states it. Gourmet and Metro publish no brand field, so
+    for those the leading word of the name stands in, and only when it reads like a
+    brand rather than a generic word. A derived brand never invents a match on its own:
+    the size and the whole name have to line up as well."""
+    b = (r.get('brand') or (r.get('attrs') or {}).get('product_brand_id') or '').strip()
+    if b:
+        return b, False
+    words = re.sub(r'[^A-Za-z0-9\s-]', ' ', r['name']).split()
+    for w in words[:3]:
+        if len(w) > 2 and w.lower() not in GENERIC_BRAND and not re.fullmatch(r'[\d.-]+', w):
+            return w, True
+        if w.lower() not in GENERIC_BRAND:
+            continue
+        break
+    return '', True
 
 
 def main():
     prods = []
     per_store = {}
-    for store in ('spinneys', 'seoudi'):
+    for store in STORES:
         path = f'data/{store}.jsonl'
         if not os.path.exists(path):
             print(f"missing {path}", file=sys.stderr)
@@ -61,7 +93,7 @@ def main():
             if not keep(r) or not r.get('price'):
                 continue
             sv, su = parse_size(r['name'], r.get('attrs'))
-            brand = ((r.get('attrs') or {}).get('product_brand_id') or '').strip()
+            brand, derived = brand_of(r)
             key = f"{brand.lower()}|{core(r['name'])}|{sv}{su}" if (brand and sv) else None
             prods.append({
                 'n': r['name'],
@@ -144,12 +176,14 @@ def main():
         return 4
 
     read = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).strftime('%d %b %Y, %H:%M')
-    data = {'read': read, 'g': out_groups, 's': singles, 'o': offers,
+    data = {'read': read, 'area': 'Cairo', 'ref': 'Maadi',
+            'domains': DOMAIN,
+            'g': out_groups, 's': singles, 'o': offers,
             'counts': dict(per_store, offers=len(offers), matched=len(out_groups))}
     with open('data/data.json', 'w', encoding='utf-8') as fh:
         fh.write(json.dumps(data, ensure_ascii=False, separators=(',', ':')))
 
-    print(f"spinneys {per_store.get('spinneys')} products, seoudi {per_store.get('seoudi')} products")
+    print(", ".join(f"{s} {n}" for s, n in per_store.items()))
     print(f"{len(out_groups)} matched across stores, {conflicts} dropped for conflicting prices, "
           f"{len(singles)} single-store rows, {len(offers)} flyer offers")
     return 0

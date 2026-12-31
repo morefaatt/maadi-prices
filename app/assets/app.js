@@ -1,7 +1,9 @@
 (function () {
   var D = null;
-  var LABEL = { spinneys: 'سبينس', seoudi: 'سعودي', carrefour: 'كارفور' };
-  var DOMAIN = { spinneys: 'https://spinneys-egypt.com/en/', seoudi: 'https://seoudisupermarket.com/en/' };
+  var LABEL = { spinneys: 'سبينس', seoudi: 'سعودي', hyperone: 'هايبر وان', gourmet: 'جورميه', metro: 'مترو', carrefour: 'كارفور' };
+  var DOMAIN = { spinneys: 'https://spinneys-egypt.com/en/', seoudi: 'https://seoudisupermarket.com/en/',
+    hyperone: 'https://www.hyperone.com.eg/en/product/', gourmet: 'https://gourmetegypt.com/',
+    metro: 'https://egypt.metro-markets.com/product/' };
   var MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   var AR = '٠١٢٣٤٥٦٧٨٩', FA = '۰۱۲۳۴۵۶۷۸۹';
 
@@ -37,10 +39,14 @@
     idx.g = D.g.map(function (g) { return norm(g[0] + ' ' + (g[2] || '')); });
     idx.o = D.o.map(function (o) { return norm(o[0] + ' ' + (o[8] || '')); });
     idx.s = D.s.map(function (s) { return norm(s[0] + ' ' + (s[5] || '') + ' ' + (LABEL[s[1]] || '')); });
-    document.getElementById('fact').textContent = 'سبينس وسعودي، قراءة ' + friendly(D.read);
-    document.getElementById('foot').innerHTML = 'أسعار سبينس وسعودي هي أسعار كتالوجات المتجرين، مقروءة آليًا من صفحات منتجاتهم العلنية في ' + esc(friendly(D.read)) +
-      '. وهي غير مرتبطة بعنوان توصيل في المعادي، فقد يختلف السعر عند الباب. صفوف كارفور أسعار عروض من الكتالوج المطبوع، كل صف ساري حتى التاريخ المذكور عليه وحسب توفر الفرع، وليست سعر الرف. وتظهر تحت «نفس المنتج في المتجرين» المطابقات الدقيقة فقط في الماركة والاسم وحجم العبوة.';
-    document.getElementById('status').innerHTML = '<div class="note">المتجران يُقرآن من صفحات كتالوجاتهما كل ليلة. كارفور مضاف من كتالوجاته المطبوعة، فصفوفه أسعار عروض لها تاريخ انتهاء وليست أسعار الرف. الأسماء العربية من كتالوج سعودي ومن كتالوجات كارفور؛ سبينس ينشر الإنجليزية فقط.</div>';
+    if (D.domains) { for (var k in D.domains) { if (D.domains[k]) DOMAIN[k] = D.domains[k]; } }
+    var stores = Object.keys(LABEL).filter(function (k) { return k !== 'carrefour' && D.counts && D.counts[k]; });
+    document.getElementById('fact').textContent = 'أسعار القاهرة · ' + stores.length + ' متاجر · قراءة ' + friendly(D.read);
+    document.getElementById('foot').innerHTML = 'الأسعار أسعار القاهرة، مقروءة آليًا من صفحات المتاجر العلنية في ' + esc(friendly(D.read)) + '. '
+      + 'سبينس وسعودي وهايبر وان وجورميه ومترو أسعار كتالوجاتهم؛ ' + (D.counts && D.counts.metro ? 'ومترو يُقرأ من صفحة بحثه الكاملة. ' : '')
+      + 'وهي غير مرتبطة بعنوان توصيل، فقد يختلف السعر عند الباب. صفوف كارفور أسعار عروض من الكتالوج المطبوع، كل صف ساري حتى التاريخ المذكور عليه وحسب توفر الفرع، وليست سعر الرف. '
+      + 'وتظهر تحت «نفس المنتج في أكثر من متجر» المطابقات الدقيقة فقط في الماركة والاسم وحجم العبوة.';
+    document.getElementById('status').innerHTML = '<div class="note">المتاجر تُقرأ من صفحات كتالوجاتها كل ليلة، وكلها أسعار القاهرة. كارفور مضاف من كتالوجاته المطبوعة، فصفوفه أسعار عروض لها تاريخ انتهاء وليست أسعار الرف. الأسماء العربية من كتالوج سعودي ومن كتالوجات كارفور؛ سبينس وهايبر وان وجورميه ومترو ينشرون الإنجليزية فقط.</div>';
   }
 
   function nameBlock(ar, en, img) {
@@ -60,11 +66,11 @@
     var g = D.g.filter(function (_, i) { return hit(idx.g[i]); });
     var o = D.o.filter(function (_, i) { return hit(idx.o[i]); });
     var s = D.s.filter(function (_, i) { return hit(idx.s[i]); });
-    var h = '<div class="count">' + g.length + ' متطابق في المتجرين، ' + o.length + ' عرض في كتالوج كارفور، ' + s.length + ' متوفر في متجر واحد.</div>';
+    var h = '<div class="count">' + g.length + ' متطابق في أكثر من متجر، ' + o.length + ' عرض في كتالوج كارفور، ' + s.length + ' متوفر في متجر واحد.</div>';
     if (!g.length && !o.length && !s.length) { out.innerHTML = '<div class="empty">لا يوجد منتج يطابق «' + esc(q.trim()) + '». جرّب كلمة أقصر أو كما يكتبها المتجر.</div>'; return; }
 
     if (g.length) {
-      h += '<h2>نفس المنتج في المتجرين</h2>';
+      h += '<h2>نفس المنتج في أكثر من متجر</h2>';
       g.slice(0, 25).forEach(function (grp) {
         var items = grp[1].slice().sort(function (a, b) { return a[1] - b[1]; });
         var best = items[0][1];
