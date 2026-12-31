@@ -8,6 +8,8 @@ where one does, the reference district is recorded in the file as `ref` so a pri
 can be reproduced, and the app shows only "Cairo".
 """
 import json, os, re, sys, datetime, collections
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from categories import TAXONOMY, OTHER, classify, category_rows
 
 STOP = set('''the of with and for in on pack pcs piece pieces ea each x free new offer promo value family size giant mini
 plus ml gr gm g kg l lt ltr litre liter litres liters cl oz pkt packet bag box bottle jar can tin tub sachet'''.split())
@@ -92,6 +94,7 @@ def main():
         for r in seen.values():
             if not keep(r) or not r.get('price'):
                 continue
+            ckey, _how = classify(r.get('cat'), r['name'])
             sv, su = parse_size(r['name'], r.get('attrs'))
             brand, derived = brand_of(r)
             key = f"{brand.lower()}|{core(r['name'])}|{sv}{su}" if (brand and sv) else None
@@ -104,6 +107,7 @@ def main():
                 'path': r['url_key'],
                 'img': r.get('image') or '',
                 'k': key,
+                'c': ckey,
             })
 
     groups = collections.defaultdict(list)
@@ -130,14 +134,27 @@ def main():
         items.sort(key=lambda a: a['p'])
         ar = next((i['ar'] for i in items if i['ar']), '')
         out_groups.append([items[0]['n'], [[i['s'], i['p'], i['sz'], i['path']] for i in items], ar,
-                           next((i['img'] for i in items if i.get('img')), '')])
+                           next((i['img'] for i in items if i.get('img')), ''), items[0]['c']])
 
     seen_singles = {}
     for x in prods:
         k = (x['s'], x['n'].strip().lower())
         if k not in seen_singles or x['p'] < seen_singles[k]['p']:
             seen_singles[k] = x
-    singles = [[x['n'], x['s'], x['p'], x['sz'], x['path'], x['ar'], x.get('img', '')] for x in seen_singles.values()]
+    singles = [[x['n'], x['s'], x['p'], x['sz'], x['path'], x['ar'], x.get('img', ''), x['c']] for x in seen_singles.values()]
+
+    # category ids follow the taxonomy order so a row's id never shifts between runs
+    order = [k for k, _ar, _w in TAXONOMY] + [OTHER[0]]
+    cid = {k: i for i, k in enumerate(order)}
+    per_cat = collections.Counter()
+    for g in out_groups:
+        g[4] = cid.get(g[4], cid[OTHER[0]])
+        per_cat[g[4]] += 1
+    for row in singles:
+        row[7] = cid.get(row[7], cid[OTHER[0]])
+        per_cat[row[7]] += 1
+    cat_counts = {order[i]: n for i, n in per_cat.items()}
+    cats = [[k, ar, cat_counts.get(k, 0)] for k, ar, _w in TAXONOMY] + [[OTHER[0], OTHER[1], cat_counts.get(OTHER[0], 0)]]
 
     # Catalogue feeds only. The flyer offers were dropped at the user's request on
     # 31 Dec 2026; the key stays as an empty list so an older installed app that
@@ -167,7 +184,7 @@ def main():
 
     read = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).strftime('%d %b %Y, %H:%M')
     data = {'read': read, 'area': 'Cairo', 'ref': 'Maadi',
-            'domains': DOMAIN,
+            'domains': DOMAIN, 'cats': cats,
             'g': out_groups, 's': singles, 'o': offers,
             'counts': dict(per_store, matched=len(out_groups))}
     with open('data/data.json', 'w', encoding='utf-8') as fh:
@@ -182,6 +199,7 @@ def main():
     print(", ".join(f"{s} {n}" for s, n in per_store.items()))
     print(f"{len(out_groups)} matched across stores, {conflicts} dropped for conflicting prices, "
           f"{len(singles)} single-store rows")
+    print("categories:", ", ".join(f"{ar} {n}" for k, ar, n in cats if n))
     return 0
 
 
