@@ -172,6 +172,12 @@ def main():
             'counts': dict(per_store, matched=len(out_groups))}
     with open('data/data.json', 'w', encoding='utf-8') as fh:
         fh.write(json.dumps(data, ensure_ascii=False, separators=(',', ':')))
+    # The app downloads this instead of the plain file: about 2 MB rather than 12 MB
+    # over a phone connection, which is what made a refresh time out and leave an old
+    # dataset on the device.
+    import gzip
+    with open('data/data.json', 'rb') as src, gzip.open('data/data.json.gz', 'wb', compresslevel=9) as dst:
+        dst.write(src.read())
 
     print(", ".join(f"{s} {n}" for s, n in per_store.items()))
     print(f"{len(out_groups)} matched across stores, {conflicts} dropped for conflicting prices, "

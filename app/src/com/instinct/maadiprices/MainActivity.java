@@ -26,12 +26,16 @@ import java.util.Map;
 
 public class MainActivity extends Activity {
 
-    /** Public dataset URL. Empty means the app runs on its bundled copy only. */
+    /** Public dataset URLs, gzipped first: 2 MB instead of 12 MB over a phone connection.
+     *  Empty REMOTE_URL means the app runs on its bundled copy only. */
+    private static final String REMOTE_GZ = "https://raw.githubusercontent.com/morefaatt/maadi-prices/main/data/data.json.gz";
     private static final String REMOTE_URL = "https://raw.githubusercontent.com/morefaatt/maadi-prices/main/data/data.json";
 
     private static final String ORIGIN = "https://appassets.local/";
     private static final String CACHE_FILE = "dataset.json";
     private static final long STALE_AFTER_MS = 36L * 60L * 60L * 1000L;
+    /** Below this the file is a truncated download, not a dataset. */
+    private static final int MIN_DATASET_BYTES = 500000;
 
     private WebView web;
     private volatile boolean refreshed = false;
@@ -114,11 +118,19 @@ public class MainActivity extends Activity {
 
     private WebResourceResponse dataResponse() throws Exception {
         Map<String, String> headers = new HashMap<String, String>();
-        File f = new File(getFilesDir(), CACHE_FILE);
+        File cache = new File(getFilesDir(), CACHE_FILE);
+        boolean haveCache = cache.exists() && cache.length() > MIN_DATASET_BYTES;
+        boolean haveBundle = true;
+        String cacheStamp = haveCache ? readStamp(new FileInputStream(cache)) : "";
+        String bundleStamp = readStamp(getAssets().open("data.json"));
+        // The bundled copy is baked in at install time. An old cache left over from a
+        // previous version must never hide a newer dataset that is already on the phone,
+        // so serve whichever of the two is newer.
+        boolean useCache = haveCache && (bundleStamp.length() == 0 || cacheStamp.compareTo(bundleStamp) >= 0);
         InputStream in;
-        if (f.exists() && f.length() > 1000) {
-            in = new FileInputStream(f);
-            long ageMs = System.currentTimeMillis() - f.lastModified();
+        if (useCache) {
+            in = new FileInputStream(cache);
+            long ageMs = System.currentTimeMillis() - cache.lastModified();
             headers.put("X-Data-Source", "cache");
             headers.put("X-Data-Age", String.valueOf(ageMs / 1000L));
             headers.put("X-Data-Stale", ageMs > STALE_AFTER_MS ? "1" : "0");
@@ -133,33 +145,105 @@ public class MainActivity extends Activity {
         return r;
     }
 
+    /** The "read" stamp at the head of the dataset, as a sortable yyyyMMddHHmm key. */
+    private static String readStamp(InputStream in) {
+        try {
+            byte[] buf = new byte[512];
+            int n = in.read(buf);
+            if (n <= 0) return "";
+            String head = new String(buf, 0, n, "UTF-8");
+            int i = head.indexOf("\"read\":\"");
+            if (i < 0) return "";
+            int j = head.indexOf('"', i + 8);
+            if (j < 0) return "";
+            return stampKey(head.substring(i + 8, j));
+        } catch (Exception e) {
+            return "";
+        } finally {
+            try { in.close(); } catch (Exception ignored) { }
+        }
+    }
+
+    /** "31 Dec 2026, 12:11" -> "202612311211", so two datasets can be ordered. */
+    private static String stampKey(String stamp) {
+        try {
+            String[] months = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+            String[] parts = stamp.replace(",", "").replace(":", " ").trim().split("\\s+");
+            if (parts.length < 5) return "";
+            int day = Integer.parseInt(parts[0]);
+            int month = 0;
+            for (int k = 0; k < months.length; k++) if (months[k].equalsIgnoreCase(parts[1])) month = k + 1;
+            if (month == 0) return "";
+            String hh = parts[3].length() == 1 ? "0" + parts[3] : parts[3];
+            String mm = parts[4].length() == 1 ? "0" + parts[4] : parts[4];
+            return String.format("%04d%02d%02d%s%s", Integer.parseInt(parts[2]), month, day, hh, mm);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     private void fetchRemote() {
         new Thread(new Runnable() {
             @Override public void run() {
-                HttpURLConnection c = null;
-                try {
-                    URL u = new URL(REMOTE_URL);
-                    c = (HttpURLConnection) u.openConnection();
-                    c.setConnectTimeout(15000);
-                    c.setReadTimeout(30000);
-                    c.setRequestProperty("Accept-Encoding", "identity");
-                    if (c.getResponseCode() != 200) return;
-                    String body = readAll(c.getInputStream());
-                    if (body == null || body.length() < 1000) return;
-                    FileOutputStream out = new FileOutputStream(new File(getFilesDir(), CACHE_FILE));
-                    out.write(body.getBytes("UTF-8"));
-                    out.close();
-                    runOnUiThread(new Runnable() {
-                        @Override public void run() {
-                            if (web != null) web.reload();
-                        }
-                    });
-                } catch (Exception ignored) {
-                } finally {
-                    if (c != null) c.disconnect();
+                File cache = new File(getFilesDir(), CACHE_FILE);
+                String haveStamp = cache.exists() && cache.length() > MIN_DATASET_BYTES
+                        ? readStamp(quiet(cache)) : "";
+                File tmp = new File(getFilesDir(), CACHE_FILE + ".part");
+                boolean got = false;
+                if (REMOTE_GZ.length() > 0) got = download(REMOTE_GZ, tmp, true);
+                if (!got && REMOTE_URL.length() > 0) got = download(REMOTE_URL, tmp, false);
+                if (!got) return;
+                String newStamp = readStamp(quiet(tmp));
+                if (newStamp.length() == 0) { tmp.delete(); return; }
+                if (haveStamp.length() > 0 && newStamp.compareTo(haveStamp) <= 0) {
+                    // Same dataset or older than what we already hold: nothing to do.
+                    tmp.delete();
+                    return;
                 }
+                if (!tmp.renameTo(cache)) { tmp.delete(); return; }
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        if (web != null) web.reload();
+                    }
+                });
             }
         }).start();
+    }
+
+    private static InputStream quiet(File f) {
+        try { return new FileInputStream(f); } catch (Exception e) { return null; }
+    }
+
+    /** Stream one URL into dest. Returns true only for a whole, readable dataset. */
+    private boolean download(String url, File dest, boolean gzip) {
+        HttpURLConnection c = null;
+        FileOutputStream out = null;
+        InputStream in = null;
+        try {
+            c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(20000);
+            c.setReadTimeout(90000);
+            c.setRequestProperty("Accept-Encoding", "identity");
+            if (c.getResponseCode() != 200) return false;
+            in = c.getInputStream();
+            if (gzip) in = new java.util.zip.GZIPInputStream(in, 65536);
+            out = new FileOutputStream(dest);
+            byte[] buf = new byte[65536];
+            long total = 0;
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+                total += n;
+            }
+            out.flush();
+            return total > MIN_DATASET_BYTES;
+        } catch (Exception e) {
+            return false;
+        } finally {
+            try { if (out != null) out.close(); } catch (Exception ignored) { }
+            try { if (in != null) in.close(); } catch (Exception ignored) { }
+            if (c != null) c.disconnect();
+        }
     }
 
     private static String readAll(InputStream in) {
