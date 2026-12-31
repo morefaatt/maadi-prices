@@ -11,8 +11,18 @@ import json, os, re, sys, datetime, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from categories import TAXONOMY, OTHER, classify, category_rows
 
-STOP = set('''the of with and for in on pack pcs piece pieces ea each x free new offer promo value family size giant mini
+STOP = set('''the of with and for in on pack pcs piece pieces ea each x new offer promo value family size giant mini
 plus ml gr gm g kg l lt ltr litre liter litres liters cl oz pkt packet bag box bottle jar can tin tub sachet'''.split())
+# Marketing words that say nothing about which product this is. They differ from store
+# to store for the very same item, so keeping them in the key stopped different feeds
+# from ever matching each other.
+FILLER = set('''artificial colors colours flavors flavours flavour flavor preservatives preservative added
+without no free-from enriched vitamin vitamins calcium iron source rich taste tasty delicious original
+premium selected best quality imported product products item pieces piece approx approximately net drained
+weight'''.split())
+# Words that do change which product it is, so they must never be dropped.
+VARIANT = set('''diet light lite zero sugar sugars sweetened unsweetened skimmed semi full fat low lactose
+gluten salt salted unsalted roasted unroasted decaf decaffeinated whole sliced diced ground instant'''.split())
 GENERIC_BRAND = set('''the fresh imported new large small mini family value pack organic local egyptian premium
 selected best offer special frozen ready cooked plain natural pure original classic gold silver'''.split())
 EXCL = ('electronics', 'appliances', 'mobile', 'tv', 'furniture', 'toys', 'home-', 'kitchen-ware',
@@ -50,7 +60,16 @@ def parse_size(name, attrs):
 
 def core(name):
     t = re.sub(r'[^a-z0-9\s]', ' ', name.lower())
-    toks = [w for w in t.split() if w not in STOP and len(w) > 1 and not re.fullmatch(r'[\d.]+', w)]
+    toks = []
+    for w in t.split():
+        if w in STOP or len(w) <= 1 or re.fullmatch(r'[\d.]+', w):
+            continue
+        # "220g", "1.5l": the pack size is already in its own field
+        if re.fullmatch(r'\d+(?:[.,]\d+)?(kg|g|gm|gr|mg|ml|l|lt|ltr|cl|oz|lb)', w):
+            continue
+        if w in FILLER and w not in VARIANT:
+            continue
+        toks.append(w)
     return ' '.join(sorted(set(toks)))
 
 
@@ -65,7 +84,14 @@ def brand_of(r):
     the size and the whole name have to line up as well."""
     b = (r.get('brand') or (r.get('attrs') or {}).get('product_brand_id') or '').strip()
     if b:
-        return b, False
+        # "El Bawadi", "elbawadi" and "Bawadi" are one brand; join the words and drop
+        # the Arabic article so the same brand does not split into three keys.
+        n = re.sub(r'[^a-z0-9\u0600-\u06FF]', '', b.lower())
+        if n.startswith('el') and len(n) > 5:
+            n = n[2:]
+        elif n.startswith('al') and len(n) > 5:
+            n = n[2:]
+        return (n or b.lower()), False
     words = re.sub(r'[^A-Za-z0-9\s-]', ' ', r['name']).split()
     for w in words[:3]:
         if len(w) > 2 and w.lower() not in GENERIC_BRAND and not re.fullmatch(r'[\d.-]+', w):
