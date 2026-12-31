@@ -32,6 +32,8 @@
   }
 
   var idx = { g: [], o: [], s: [] };
+  var CATS = [];
+  var cat = -1;
 
   function load(raw) {
     try { D = JSON.parse(raw); } catch (e) { D = null; }
@@ -46,7 +48,28 @@
       + 'خمسة متاجر: سبينس وسعودي وهايبر وان وجورميه ومترو. '
       + 'وهي غير مرتبطة بعنوان توصيل، فقد يختلف السعر عند الباب. '
       + 'وتظهر تحت «نفس المنتج في أكثر من متجر» المطابقات الدقيقة فقط في الماركة والاسم وحجم العبوة.';
-    document.getElementById('status').innerHTML = '<div class="note">المتاجر الخمسة تُقرأ من كتالوجاتها العلنية كل ليلة، وكلها أسعار القاهرة. الأسماء العربية من كتالوج سعودي؛ والباقي ينشر الإنجليزية فقط.</div>';
+    CATS = D.cats || [];
+    document.getElementById('status').innerHTML = '';
+    paint();
+  }
+
+  function catName(i) { return (CATS[i] && CATS[i][1]) || 'غير مصنف'; }
+
+  function renderCats() {
+    var out = document.getElementById('out');
+    var h = '<div class="count">اختر قسمًا لترى كل ما فيه، أو اكتب اسم منتج في البحث.</div><div class="cats">';
+    CATS.forEach(function (c, i) {
+      if (!c[2]) return;
+      h += '<button class="cat" data-cat="' + i + '"><span class="cat-n">' + esc(c[1]) + '</span>' +
+           '<span class="cat-c">' + c[2] + '</span></button>';
+    });
+    h += '</div>';
+    out.innerHTML = h;
+  }
+
+  function paint() {
+    var q = document.getElementById('q').value;
+    render(q);
   }
 
   function nameBlock(ar, en, img) {
@@ -60,18 +83,24 @@
     var out = document.getElementById('out'), status = document.getElementById('status');
     var terms = norm(q).split(' ').filter(Boolean);
     if (!D) return;
-    if (!terms.length) { status.innerHTML = '<div class="note">اكتب اسم منتج للبحث. البحث يعمل بالعربية والإنجليزية.</div>'; out.innerHTML = ''; return; }
+    if (!terms.length && cat < 0) { status.innerHTML = ''; renderCats(); return; }
     status.innerHTML = '';
     function hit(t) { return terms.every(function (x) { return t.indexOf(x) !== -1; }); }
-    var g = D.g.filter(function (_, i) { return hit(idx.g[i]); });
+    var inCat = function (id) { return cat < 0 || id === cat; };
+    var g = D.g.filter(function (r, i) { return inCat(r[4]) && hit(idx.g[i]); });
     var o = (D.o || []).filter(function (_, i) { return hit(idx.o[i]); });
-    var s = D.s.filter(function (_, i) { return hit(idx.s[i]); });
-    var h = '<div class="count">' + g.length + ' متطابق في أكثر من متجر، ' + s.length + ' متوفر في متجر واحد.</div>';
+    var s = D.s.filter(function (r, i) { return inCat(r[7]) && hit(idx.s[i]); });
+    var h = '';
+    if (cat >= 0) {
+      h += '<div class="catbar"><button class="back" id="backcats">كل الأقسام</button>' +
+           '<span class="cat-title">' + esc(catName(cat)) + '</span></div>';
+    }
+    h += '<div class="count">' + (terms.length ? '' : '') + g.length + ' متطابق في أكثر من متجر، ' + s.length + ' متوفر في متجر واحد.</div>';
     if (!g.length && !o.length && !s.length) { out.innerHTML = '<div class="empty">لا يوجد منتج يطابق «' + esc(q.trim()) + '». جرّب كلمة أقصر أو كما يكتبها المتجر.</div>'; return; }
 
     if (g.length) {
       h += '<h2>نفس المنتج في أكثر من متجر</h2>';
-      g.slice(0, 25).forEach(function (grp) {
+      g.slice(0, cat >= 0 ? 120 : 25).forEach(function (grp) {
         var items = grp[1].slice().sort(function (a, b) { return a[1] - b[1]; });
         var best = items[0][1];
         h += '<div class="item">' + nameBlock(grp[2], grp[0], grp[3]);
@@ -86,7 +115,7 @@
     }
     if (s.length) {
       h += '<h2>متوفر في متجر واحد</h2>';
-      s.slice(0, 40).forEach(function (sg) {
+      s.slice(0, cat >= 0 ? 160 : 40).forEach(function (sg) {
         h += '<div class="item">' + nameBlock(sg[5], sg[0], sg[6]) +
              '<div class="row"><span class="store">' + esc(LABEL[sg[1]]) + (sg[3] ? ' · ' + esc(sg[3]) : '') + '</span><span class="price">' + money(sg[2]) + '</span></div>' +
              '<div class="links"><a href="' + DOMAIN[sg[1]] + sg[4] + '">افتح عند ' + esc(LABEL[sg[1]]) + '</a></div></div>';
@@ -99,7 +128,23 @@
   document.getElementById('q').addEventListener('input', function (e) {
     clearTimeout(timer);
     var v = e.target.value;
-    timer = setTimeout(function () { render(v); }, 130);
+    timer = setTimeout(function () { cat = -1; render(v); }, 130);
+  });
+
+  document.getElementById('out').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-cat]') : null;
+    if (b) {
+      cat = parseInt(b.getAttribute('data-cat'), 10);
+      document.getElementById('q').value = '';
+      render('');
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (e.target && e.target.id === 'backcats') {
+      cat = -1;
+      render('');
+      window.scrollTo(0, 0);
+    }
   });
 
   function boot() {
