@@ -72,6 +72,26 @@
     render(q);
   }
 
+  // Round-robin the rows by store before cutting the list, so a category shows every
+  // store that has something in it instead of the first store's whole run.
+  function mixByStore(rows, limit) {
+    var buckets = {}, order = [], out = [], k;
+    rows.forEach(function (r) {
+      var st = r[1];
+      if (!buckets[st]) { buckets[st] = []; order.push(st); }
+      buckets[st].push(r);
+    });
+    var i = 0, added = true;
+    while (added && out.length < limit) {
+      added = false;
+      for (k = 0; k < order.length && out.length < limit; k++) {
+        if (i < buckets[order[k]].length) { out.push(buckets[order[k]][i]); added = true; }
+      }
+      i++;
+    }
+    return out;
+  }
+
   function nameBlock(ar, en, img) {
     var thumb = img ? '<img class="thumb" src="' + esc(img) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '';
     return '<div class="head">' + thumb + '<div class="names">' +
@@ -116,7 +136,7 @@
     }
     if (s.length) {
       h += '<h2>متوفر في متجر واحد</h2>';
-      s.slice(0, cat >= 0 ? 400 : 40).forEach(function (sg) {
+      mixByStore(s, cat >= 0 ? 400 : 40).forEach(function (sg) {
         h += '<div class="item">' + nameBlock(sg[5], sg[0], sg[6]) +
              '<div class="row"><span class="store">' + esc(LABEL[sg[1]]) + (sg[3] ? ' · ' + esc(sg[3]) : '') + '</span><span class="price">' + money(sg[2]) + '</span></div>' +
              '<div class="links"><a href="' + DOMAIN[sg[1]] + sg[4] + '">افتح عند ' + esc(LABEL[sg[1]]) + '</a></div></div>';
