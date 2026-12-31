@@ -1,0 +1,77 @@
+{
+ "catalog_id": "ilofo-91455",
+ "store": "bim",
+ "type": "flyer",
+ "title": "عروض بيم ماركت مصر من ٣١ ديسمبر ٢٠٢٦ حتى ٢ يناير ٢٠٢٧ عروض اللحوم",
+ "valid_from": "2026-12-31",
+ "valid_to": "2027-01-02",
+ "url": "https://eg.ilofo.com/bim/catalogs/91455",
+ "image": "https://cdn.ilofo.com/img/1200x800/storage/catalogs/img/91455/41b4b1445e414ae71798672369.jpg",
+ "read_at": "2026-12-31T15:30:00+02:00",
+ "rows": [
+  {
+   "p": 1,
+   "name": "",
+   "name_ar": "سجق شرقي بلدي",
+   "pack": "كجم",
+   "price": 132.0,
+   "was": 143.0,
+   "off": 8
+  },
+  {
+   "p": 1,
+   "name": "",
+   "name_ar": "برجر بقري",
+   "pack": "كجم",
+   "price": 132.0,
+   "was": 143.0,
+   "off": 8
+  },
+  {
+   "p": 1,
+   "name": "",
+   "name_ar": "شرائح سجق بلدي",
+   "pack": "كجم",
+   "price": 132.0,
+   "was": 139.0,
+   "off": 5
+  },
+  {
+   "p": 1,
+   "name": "",
+   "name_ar": "سجق بلدي",
+   "pack": "كجم",
+   "price": 143.0,
+   "was": 156.0,
+   "off": 8
+  },
+  {
+   "p": 1,
+   "name": "",
+   "name_ar": "لحمة مكعبات",
+   "pack": "كجم",
+   "price": 188.0,
+   "was": 196.0,
+   "off": 4
+  },
+  {
+   "p": 1,
+   "name": "",
+   "name_ar": "كفتة بلدي",
+   "pack": "كجم",
+   "price": 129.0,
+   "was": 139.0,
+   "off": 6
+  },
+  {
+   "p": 1,
+   "name": "",
+   "name_ar": "لحمة مفرومة باللحم البقري",
+   "pack": "كجم",
+   "price": 168.0,
+   "was": 179.0,
+   "off": 6
+  }
+ ],
+ "source": "flyer"
+}
