@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.widget.Toast;
 import android.webkit.WebResourceRequest;
@@ -39,6 +40,10 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private volatile boolean refreshed = false;
+    /** Set by the page: true when a category or a search is open, so Back should
+     *  close that first instead of leaving the app. The page owns the truth; the
+     *  activity only asks it. */
+    private volatile boolean pageCanGoBack = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,6 +56,14 @@ public class MainActivity extends Activity {
         // A plain chrome client: without one, a page that opens a window or shows a
         // dialog has nowhere to go, and some WebView builds throw on that path.
         web.setWebChromeClient(new WebChromeClient());
+        // A tiny bridge so Back can mean "close what is open" without depending on
+        // WebView history, which the page's own pushState does not always reach.
+        web.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void setPageBack(boolean on) {
+                pageCanGoBack = on;
+            }
+        }, "MPAndroid");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -301,6 +314,16 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        // If a category or a search is open, Back closes it and stays in the app.
+        // Only at the top of the page does Back leave.
+        if (web != null && pageCanGoBack) {
+            pageCanGoBack = false;
+            try {
+                web.evaluateJavascript("window.MP_back&&window.MP_back()", null);
+                return;
+            } catch (Throwable ignored) {
+            }
+        }
         finish();
     }
 }

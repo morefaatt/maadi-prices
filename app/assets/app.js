@@ -1,6 +1,7 @@
 (function () {
   var D = null;
-  var LABEL = { spinneys: 'سبينس', seoudi: 'سعودي', hyperone: 'هايبر وان', gourmet: 'جورميه', metro: 'مترو' };
+  var LABEL = { spinneys: 'سبينس', seoudi: 'سعودي', hyperone: 'هايبر وان', gourmet: 'جورميه', metro: 'مترو', bim: 'بيم' };
+  var ORDER = ['spinneys', 'seoudi', 'hyperone', 'gourmet', 'metro', 'bim'];
   var DOMAIN = { spinneys: 'https://spinneys-egypt.com/en/', seoudi: 'https://seoudisupermarket.com/en/',
     hyperone: 'https://www.hyperone.com.eg/en/product/', gourmet: 'https://gourmetegypt.com/',
     metro: 'https://egypt.metro-markets.com/product/' };
@@ -17,10 +18,6 @@
     var h = +m[4], suf = h >= 12 ? 'م' : 'ص', hh = h % 12 === 0 ? 12 : h % 12;
     return (+m[1]) + ' ' + MONTHS[i] + ' ' + m[3] + '، ' + hh + ':' + m[5] + ' ' + suf;
   }
-  function shortDate(iso) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
-    return m ? (+m[3]) + ' ' + MONTHS[(+m[2]) - 1] + ' ' + m[1] : iso;
-  }
   function norm(s) {
     s = String(s).toLowerCase();
     s = s.replace(/[\u064B-\u0652\u0670\u0640]/g, '');
@@ -33,30 +30,126 @@
 
   var idx = { g: [], o: [], s: [] };
   var CATS = [];
+  var STORES = [];
   var cat = -1;
+  var store = '';
+  var limit = 30;
+
+  function $(id) { return document.getElementById(id); }
 
   function load(raw) {
     try { D = JSON.parse(raw); } catch (e) { D = null; }
-    if (!D) { document.getElementById('status').textContent = 'تعذّر تحميل البيانات.'; return; }
+    if (!D) { $('status').textContent = 'تعذّر تحميل البيانات.'; return; }
     idx.g = D.g.map(function (g) { return norm(g[0] + ' ' + (g[2] || '')); });
     idx.o = (D.o || []).map(function (o) { return norm(o[0] + ' ' + (o[8] || '')); });
     idx.s = D.s.map(function (s) { return norm(s[0] + ' ' + (s[5] || '') + ' ' + (LABEL[s[1]] || '')); });
     if (D.domains) { for (var k in D.domains) { if (D.domains[k]) DOMAIN[k] = D.domains[k]; } }
-    var stores = Object.keys(LABEL).filter(function (k) { return D.counts && D.counts[k]; });
-    document.getElementById('fact').textContent = 'أسعار القاهرة · ' + stores.length + ' متاجر · قراءة ' + friendly(D.read);
-    document.getElementById('foot').innerHTML = 'الأسعار أسعار القاهرة، مقروءة آليًا من كتالوجات المتاجر العلنية في ' + esc(friendly(D.read)) + '. '
-      + 'خمسة متاجر: سبينس وسعودي وهايبر وان وجورميه ومترو. '
-      + 'وهي غير مرتبطة بعنوان توصيل، فقد يختلف السعر عند الباب. '
+    // Every store the data actually has, in a fixed order, never a silent subset.
+    var have = D.counts || {};
+    STORES = ORDER.filter(function (k) { return have[k]; });
+    Object.keys(have).forEach(function (k) { if (have[k] && STORES.indexOf(k) < 0) STORES.push(k); });
+    $('fact').textContent = 'أسعار القاهرة · ' + STORES.length + ' متاجر · قراءة ' + friendly(D.read);
+    var names = STORES.map(function (k) { return LABEL[k] || k; }).join('، ');
+    $('foot').innerHTML = 'الأسعار أسعار القاهرة، مقروءة آليًا من كتالوجات المتاجر العلنية في ' + esc(friendly(D.read)) + '. '
+      + esc(names) + '. وهي غير مرتبطة بعنوان توصيل، فقد يختلف السعر عند الباب. '
       + 'وتظهر تحت «نفس المنتج في أكثر من متجر» المطابقات الدقيقة فقط في الماركة والاسم وحجم العبوة.';
     CATS = D.cats || [];
-    document.getElementById('status').innerHTML = '';
+    $('status').innerHTML = '';
     paint();
   }
 
   function catName(i) { return (CATS[i] && CATS[i][1]) || 'غير مصنف'; }
 
+  /* ---------- the store strip: all stores, always, draggable by a real handle ---------- */
+
+  function renderStrip(counts, total) {
+    var h = '<button class="chip' + (store === '' ? ' on' : '') + '" data-store="">الكل <span class="n">' + total + '</span></button>';
+    STORES.forEach(function (k) {
+      var n = counts[k] || 0;
+      h += '<button class="chip' + (store === k ? ' on' : '') + (n ? '' : ' dim') + '" data-store="' + k + '">' +
+           esc(LABEL[k] || k) + ' <span class="n">' + n + '</span></button>';
+    });
+    $('strip').innerHTML = h;
+    syncThumb();
+  }
+
+  var strip = $('strip'), track = $('track'), thumb = $('thumb');
+  var rtl = true;
+
+  function slMin() { return strip.scrollLeft < 0 ? -(strip.scrollWidth - strip.clientWidth) : 0; }
+  function slSpan() { return Math.max(1, strip.scrollWidth - strip.clientWidth); }
+
+  function syncThumb() {
+    if (!strip || !track || !thumb) return;
+    var sw = strip.scrollWidth, cw = strip.clientWidth;
+    if (sw <= cw + 2) { track.style.display = 'none'; return; }
+    track.style.display = '';
+    try { rtl = getComputedStyle(strip).direction === 'rtl'; } catch (e) {}
+    var tw = Math.max(34, Math.round(track.clientWidth * cw / sw));
+    var span = slSpan(), min = slMin();
+    var r = Math.min(1, Math.max(0, (strip.scrollLeft - min) / span));
+    var room = Math.max(0, track.clientWidth - tw);
+    var left = rtl ? (1 - r) * room : r * room;
+    thumb.style.width = tw + 'px';
+    thumb.style.right = 'auto';
+    thumb.style.left = Math.round(left) + 'px';
+  }
+
+  if (strip) {
+    strip.addEventListener('scroll', syncThumb, { passive: true });
+    window.addEventListener('resize', syncThumb);
+
+    var drag = null;
+    function pointX(e) { return e.touches ? e.touches[0].clientX : e.clientX; }
+    function startDrag(e) {
+      if (track.style.display === 'none') return;
+      var room = track.clientWidth - thumb.offsetWidth;
+      if (room <= 0) return;
+      drag = { x: pointX(e), from: strip.scrollLeft, span: slSpan(), min: slMin(), room: room };
+      thumb.style.background = '#0b6b4f';
+      e.preventDefault();
+    }
+    function moveDrag(e) {
+      if (!drag) return;
+      // Drag the handle itself: the content follows the finger, both directions.
+      var dx = pointX(e) - drag.x;
+      var dr = (rtl ? -dx : dx) / drag.room;
+      var r = Math.min(1, Math.max(0, (drag.from - drag.min) / drag.span + dr));
+      strip.scrollLeft = drag.min + r * drag.span;
+      e.preventDefault();
+    }
+    function endDrag() { if (drag) { drag = null; try { thumb.style.background = ''; } catch (e) {} } }
+    thumb.addEventListener('mousedown', startDrag);
+    thumb.addEventListener('touchstart', startDrag, { passive: false });
+    document.addEventListener('mousemove', moveDrag);
+    document.addEventListener('touchmove', moveDrag, { passive: false });
+    document.addEventListener('mouseup', endDrag);
+    document.addEventListener('touchend', endDrag);
+    track.addEventListener('click', function (e) {
+      if (e.target === thumb || thumb.contains(e.target)) return;
+      var rect = track.getBoundingClientRect();
+      var rel = (rect.right - pointX(e)) / track.clientWidth;
+      strip.scrollLeft = slMin() + Math.min(1, Math.max(0, rel)) * slSpan();
+    });
+  }
+
+  /* ---------- back handling: the page tells the phone when it has something to close ---------- */
+
+  function syncBack() {
+    var open = cat >= 0 || store !== '' || ($('q').value || '').trim().length > 0;
+    try { if (window.MPAndroid && window.MPAndroid.setPageBack) window.MPAndroid.setPageBack(open); } catch (e) {}
+  }
+
+  window.MP_back = function () {
+    if (cat >= 0) { cat = -1; limit = 30; render($('q').value); window.scrollTo(0, 0); return; }
+    if (store !== '') { store = ''; render($('q').value); return; }
+    var q = $('q');
+    if ((q.value || '').trim()) { q.value = ''; render(''); }
+  };
+
+  /* ---------- rendering ---------- */
+
   function renderCats() {
-    var out = document.getElementById('out');
     var h = '<div class="count">اختر قسمًا لترى كل ما فيه، أو اكتب اسم منتج في البحث.</div><div class="cats">';
     CATS.forEach(function (c, i) {
       if (!c[2]) return;
@@ -64,63 +157,20 @@
            '<span class="cat-c">' + c[2] + '</span></button>';
     });
     h += '</div>';
-    out.innerHTML = h;
-  }
-
-  function paint() {
-    var q = document.getElementById('q').value;
-    render(q);
-  }
-
-  // Round-robin the rows by store before cutting the list, so a category shows every
-  // store that has something in it instead of the first store's whole run.
-  function mixByStore(rows, limit) {
-    var buckets = {}, order = [], out = [], k;
-    rows.forEach(function (r) {
-      var st = r[1];
-      if (!buckets[st]) { buckets[st] = []; order.push(st); }
-      buckets[st].push(r);
-    });
-    var i = 0, added = true;
-    while (added && out.length < limit) {
-      added = false;
-      for (k = 0; k < order.length && out.length < limit; k++) {
-        if (i < buckets[order[k]].length) { out.push(buckets[order[k]][i]); added = true; }
-      }
-      i++;
-    }
-    return out;
-  }
-
-  // The same idea for matched pairs: group them by the store that is cheapest in each
-  // pair, so the top of the list is not one store pair repeated.
-  function mixGroups(groups, limit) {
-    var buckets = {}, order = [], out = [], k;
-    groups.forEach(function (g) {
-      var key = g[1] && g[1][0] ? g[1][0][0] : '?';
-      if (!buckets[key]) { buckets[key] = []; order.push(key); }
-      buckets[key].push(g);
-    });
-    var i = 0, added = true;
-    while (added && out.length < limit) {
-      added = false;
-      for (k = 0; k < order.length && out.length < limit; k++) {
-        if (i < buckets[order[k]].length) { out.push(buckets[order[k]][i]); added = true; }
-      }
-      i++;
-    }
-    return out;
+    $('out').innerHTML = h;
+    renderStrip({}, 0);
+    syncBack();
   }
 
   function nameBlock(ar, en, img) {
-    var thumb = img ? '<img class="thumb" src="' + esc(img) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '';
-    return '<div class="head">' + thumb + '<div class="names">' +
+    var t = img ? '<img class="thumbimg" src="' + esc(img) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '';
+    return '<div class="head">' + t + '<div class="names">' +
       '<div class="name">' + esc(ar || en) + '</div>' +
       (ar ? '<div class="en">' + esc(en) + '</div>' : '') + '</div></div>';
   }
 
   function render(q) {
-    var out = document.getElementById('out'), status = document.getElementById('status');
+    var out = $('out'), status = $('status');
     var terms = norm(q).split(' ').filter(Boolean);
     if (!D) return;
     if (!terms.length && cat < 0) { status.innerHTML = ''; renderCats(); return; }
@@ -130,76 +180,141 @@
     var g = D.g.filter(function (r, i) { return inCat(r[4]) && hit(idx.g[i]); });
     var o = (D.o || []).filter(function (_, i) { return hit(idx.o[i]); });
     var s = D.s.filter(function (r, i) { return inCat(r[7]) && hit(idx.s[i]); });
+
+    // Counts per store for what is actually showing, so every store is visible even
+    // when the current list has nothing from it.
+    var counts = {};
+    g.forEach(function (r) { r[1].forEach(function (it) { counts[it[0]] = (counts[it[0]] || 0) + 1; }); });
+    s.forEach(function (r) { counts[r[1]] = (counts[r[1]] || 0) + 1; });
+    var totalRows = s.length + g.reduce(function (n, r) { return n + r[1].length; }, 0);
+
+    var gv = store ? g.filter(function (r) { return r[1].some(function (it) { return it[0] === store; }); }) : g;
+    var sv = store ? s.filter(function (r) { return r[1] === store; }) : s;
+
     var h = '';
     if (cat >= 0) {
       h += '<div class="catbar"><button class="back" id="backcats">كل الأقسام</button>' +
            '<span class="cat-title">' + esc(catName(cat)) + '</span></div>';
     }
-    h += '<div class="count">' + (terms.length ? '' : '') + g.length + ' متطابق في أكثر من متجر، ' + s.length + ' متوفر في متجر واحد.' +
-         (cat >= 0 && (g.length > 400 || s.length > 400) ? ' يُعرض أول ٤٠٠ من كل نوع؛ استخدم البحث لتحصيل ما تريد.' : '') + '</div>';
-    if (!g.length && !o.length && !s.length) { out.innerHTML = '<div class="empty">لا يوجد منتج يطابق «' + esc(q.trim()) + '». جرّب كلمة أقصر أو كما يكتبها المتجر.</div>'; return; }
+    h += '<div class="count">' + gv.length + ' متطابق في أكثر من متجر، ' + sv.length + ' متوفر في متجر واحد' +
+         (store ? ' · ' + esc(LABEL[store] || store) : '') + '</div>';
+    if (!gv.length && !o.length && !sv.length) {
+      out.innerHTML = h + '<div class="empty">لا يوجد منتج يطابق «' + esc(q.trim()) + '»' +
+        (store ? ' في ' + esc(LABEL[store] || store) : '') + '. جرّب كلمة أقصر أو كما يكتبها المتجر.</div>';
+      renderStrip(counts, totalRows);
+      syncBack();
+      return;
+    }
 
-    if (g.length) {
+    var shown = 0;
+    if (gv.length) {
       h += '<h2>نفس المنتج في أكثر من متجر</h2>';
-      mixGroups(g, cat >= 0 ? 400 : 25).forEach(function (grp) {
+      mixGroups(gv, limit).forEach(function (grp) {
         var items = grp[1].slice().sort(function (a, b) { return a[1] - b[1]; });
         var best = items[0][1];
-        h += '<div class="item">' + nameBlock(grp[2], grp[0], grp[3]);
+        h += '<div class="card">' + nameBlock(grp[2], grp[0], grp[3]);
         items.forEach(function (it) {
-          h += '<div class="row"><span class="store">' + esc(LABEL[it[0]]) + (it[2] ? ' · ' + esc(it[2]) : '') + '</span>' +
+          h += '<div class="row"><span class="store"><b>' + esc(LABEL[it[0]] || it[0]) + '</b>' + (it[2] ? ' · ' + esc(it[2]) : '') + '</span>' +
                '<span class="price' + (it[1] === best ? ' best' : '') + '">' + money(it[1]) + '</span></div>';
         });
         h += '<div class="links">';
-        items.forEach(function (it) { h += '<a href="' + DOMAIN[it[0]] + it[3] + '">افتح عند ' + esc(LABEL[it[0]]) + '</a>'; });
+        items.forEach(function (it) { h += '<a href="' + DOMAIN[it[0]] + it[3] + '">افتح عند ' + esc(LABEL[it[0]] || it[0]) + '</a>'; });
         h += '</div></div>';
+        shown++;
       });
     }
-    if (s.length) {
+    if (sv.length) {
       h += '<h2>متوفر في متجر واحد</h2>';
-      mixByStore(s, cat >= 0 ? 400 : 40).forEach(function (sg) {
-        h += '<div class="item">' + nameBlock(sg[5], sg[0], sg[6]) +
-             '<div class="row"><span class="store">' + esc(LABEL[sg[1]]) + (sg[3] ? ' · ' + esc(sg[3]) : '') + '</span><span class="price">' + money(sg[2]) + '</span></div>' +
-             '<div class="links"><a href="' + DOMAIN[sg[1]] + sg[4] + '">افتح عند ' + esc(LABEL[sg[1]]) + '</a></div></div>';
+      mixByStore(sv, limit).forEach(function (sg) {
+        h += '<div class="card">' + nameBlock(sg[5], sg[0], sg[6]) +
+             '<div class="row"><span class="store"><b>' + esc(LABEL[sg[1]] || sg[1]) + '</b>' + (sg[3] ? ' · ' + esc(sg[3]) : '') + '</span><span class="price">' + money(sg[2]) + '</span></div>' +
+             '<div class="links"><a href="' + DOMAIN[sg[1]] + sg[4] + '">افتح عند ' + esc(LABEL[sg[1]] || sg[1]) + '</a></div></div>';
+        shown++;
       });
+    }
+    if (gv.length > limit || sv.length > limit || o.length) {
+      h += '<button class="more" id="more">عرض المزيد</button>';
     }
     out.innerHTML = h;
+    renderStrip(counts, totalRows);
+    syncBack();
   }
 
+  function mixByStore(rows, lim) {
+    var buckets = {}, order = [], out = [], k;
+    rows.forEach(function (r) {
+      var st = r[1];
+      if (!buckets[st]) { buckets[st] = []; order.push(st); }
+      buckets[st].push(r);
+    });
+    var i = 0, added = true;
+    while (added && out.length < lim) {
+      added = false;
+      for (k = 0; k < order.length && out.length < lim; k++) {
+        if (i < buckets[order[k]].length) { out.push(buckets[order[k]][i]); added = true; }
+      }
+      i++;
+    }
+    return out;
+  }
+
+  function mixGroups(groups, lim) {
+    var buckets = {}, order = [], out = [], k;
+    groups.forEach(function (g) {
+      var key = g[1] && g[1][0] ? g[1][0][0] : '?';
+      if (!buckets[key]) { buckets[key] = []; order.push(key); }
+      buckets[key].push(g);
+    });
+    var i = 0, added = true;
+    while (added && out.length < lim) {
+      added = false;
+      for (k = 0; k < order.length && out.length < lim; k++) {
+        if (i < buckets[order[k]].length) { out.push(buckets[order[k]][i]); added = true; }
+      }
+      i++;
+    }
+    return out;
+  }
+
+  /* ---------- events ---------- */
+
   var timer = null;
-  document.getElementById('q').addEventListener('input', function (e) {
+  $('q').addEventListener('input', function (e) {
     clearTimeout(timer);
     var v = e.target.value;
-    timer = setTimeout(function () { cat = -1; render(v); }, 130);
+    timer = setTimeout(function () { cat = -1; limit = 30; render(v); }, 130);
   });
 
-  document.getElementById('out').addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('[data-cat]') : null;
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var chip = t.closest('[data-store]');
+    if (chip) {
+      var v = chip.getAttribute('data-store');
+      store = store === v ? '' : v;
+      limit = 30;
+      render($('q').value);
+      window.scrollTo(0, 0);
+      return;
+    }
+    var b = t.closest('[data-cat]');
     if (b) {
       cat = parseInt(b.getAttribute('data-cat'), 10);
-      document.getElementById('q').value = '';
-      try { history.pushState({ cat: cat }, '', '#' + cat); } catch (err) {}
+      store = '';
+      limit = 30;
+      $('q').value = '';
       render('');
       window.scrollTo(0, 0);
       return;
     }
-    if (e.target && e.target.id === 'backcats') {
-      // go back through the same history entry, so the phone's back button and this
-      // button do the same thing
-      if (history.state && typeof history.state.cat === 'number') { history.back(); }
-      else { cat = -1; render(''); window.scrollTo(0, 0); }
-    }
+    if (t.id === 'backcats') { cat = -1; limit = 30; render($('q').value); window.scrollTo(0, 0); return; }
+    if (t.id === 'more') { limit += 40; render($('q').value); return; }
   });
 
-  window.addEventListener('popstate', function (ev) {
-    var st = ev.state;
-    cat = st && typeof st.cat === 'number' ? st.cat : -1;
-    if (cat < 0) { document.getElementById('q').value = ''; }
-    render(document.getElementById('q').value);
-    window.scrollTo(0, 0);
-  });
+  /* ---------- boot ---------- */
 
   function boot() {
-    document.getElementById('status').textContent = 'جارٍ التحميل…';
+    $('status').textContent = 'جارٍ التحميل…';
     var req = new XMLHttpRequest();
     req.open('GET', 'data.json', true);
     req.onreadystatechange = function () {
@@ -215,9 +330,9 @@
           var days = Math.round(age / 86400);
           note = 'هذه نسخة محفوظة من البيانات منذ ' + days + ' يوم. افتح التطبيق مع اتصال بالإنترنت لتحديثها.';
         }
-        if (note) document.getElementById('stale').innerHTML = '<div class="stale">' + esc(note) + '</div>';
+        if (note) $('stale').innerHTML = '<div class="stale">' + esc(note) + '</div>';
       } else {
-        document.getElementById('status').textContent = 'تعذّر تحميل البيانات.';
+        $('status').textContent = 'تعذّر تحميل البيانات.';
       }
     };
     req.send();
@@ -225,7 +340,7 @@
 
   window.MP_load = function (raw, staleNote) {
     load(raw);
-    if (staleNote) { document.getElementById('stale').innerHTML = '<div class="stale">' + esc(staleNote) + '</div>'; }
+    if (staleNote) { $('stale').innerHTML = '<div class="stale">' + esc(staleNote) + '</div>'; }
   };
 
   if (document.readyState === 'loading') {
