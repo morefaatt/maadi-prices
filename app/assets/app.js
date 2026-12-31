@@ -1,6 +1,6 @@
 (function () {
   var D = null;
-  var LABEL = { spinneys: 'سبينس', seoudi: 'سعودي', hyperone: 'هايبر وان', gourmet: 'جورميه', metro: 'مترو', carrefour: 'كارفور' };
+  var LABEL = { spinneys: 'سبينس', seoudi: 'سعودي', hyperone: 'هايبر وان', gourmet: 'جورميه', metro: 'مترو' };
   var DOMAIN = { spinneys: 'https://spinneys-egypt.com/en/', seoudi: 'https://seoudisupermarket.com/en/',
     hyperone: 'https://www.hyperone.com.eg/en/product/', gourmet: 'https://gourmetegypt.com/',
     metro: 'https://egypt.metro-markets.com/product/' };
@@ -37,16 +37,16 @@
     try { D = JSON.parse(raw); } catch (e) { D = null; }
     if (!D) { document.getElementById('status').textContent = 'تعذّر تحميل البيانات.'; return; }
     idx.g = D.g.map(function (g) { return norm(g[0] + ' ' + (g[2] || '')); });
-    idx.o = D.o.map(function (o) { return norm(o[0] + ' ' + (o[8] || '')); });
+    idx.o = (D.o || []).map(function (o) { return norm(o[0] + ' ' + (o[8] || '')); });
     idx.s = D.s.map(function (s) { return norm(s[0] + ' ' + (s[5] || '') + ' ' + (LABEL[s[1]] || '')); });
     if (D.domains) { for (var k in D.domains) { if (D.domains[k]) DOMAIN[k] = D.domains[k]; } }
-    var stores = Object.keys(LABEL).filter(function (k) { return k !== 'carrefour' && D.counts && D.counts[k]; });
+    var stores = Object.keys(LABEL).filter(function (k) { return D.counts && D.counts[k]; });
     document.getElementById('fact').textContent = 'أسعار القاهرة · ' + stores.length + ' متاجر · قراءة ' + friendly(D.read);
-    document.getElementById('foot').innerHTML = 'الأسعار أسعار القاهرة، مقروءة آليًا من صفحات المتاجر العلنية في ' + esc(friendly(D.read)) + '. '
-      + 'سبينس وسعودي وهايبر وان وجورميه ومترو أسعار كتالوجاتهم؛ ' + (D.counts && D.counts.metro ? 'ومترو يُقرأ من صفحة بحثه الكاملة. ' : '')
-      + 'وهي غير مرتبطة بعنوان توصيل، فقد يختلف السعر عند الباب. صفوف كارفور أسعار عروض من الكتالوج المطبوع، كل صف ساري حتى التاريخ المذكور عليه وحسب توفر الفرع، وليست سعر الرف. '
+    document.getElementById('foot').innerHTML = 'الأسعار أسعار القاهرة، مقروءة آليًا من كتالوجات المتاجر العلنية في ' + esc(friendly(D.read)) + '. '
+      + 'خمسة متاجر: سبينس وسعودي وهايبر وان وجورميه ومترو. '
+      + 'وهي غير مرتبطة بعنوان توصيل، فقد يختلف السعر عند الباب. '
       + 'وتظهر تحت «نفس المنتج في أكثر من متجر» المطابقات الدقيقة فقط في الماركة والاسم وحجم العبوة.';
-    document.getElementById('status').innerHTML = '<div class="note">المتاجر تُقرأ من صفحات كتالوجاتها كل ليلة، وكلها أسعار القاهرة. كارفور مضاف من كتالوجاته المطبوعة، فصفوفه أسعار عروض لها تاريخ انتهاء وليست أسعار الرف. الأسماء العربية من كتالوج سعودي ومن كتالوجات كارفور؛ سبينس وهايبر وان وجورميه ومترو ينشرون الإنجليزية فقط.</div>';
+    document.getElementById('status').innerHTML = '<div class="note">المتاجر الخمسة تُقرأ من كتالوجاتها العلنية كل ليلة، وكلها أسعار القاهرة. الأسماء العربية من كتالوج سعودي؛ والباقي ينشر الإنجليزية فقط.</div>';
   }
 
   function nameBlock(ar, en, img) {
@@ -64,9 +64,9 @@
     status.innerHTML = '';
     function hit(t) { return terms.every(function (x) { return t.indexOf(x) !== -1; }); }
     var g = D.g.filter(function (_, i) { return hit(idx.g[i]); });
-    var o = D.o.filter(function (_, i) { return hit(idx.o[i]); });
+    var o = (D.o || []).filter(function (_, i) { return hit(idx.o[i]); });
     var s = D.s.filter(function (_, i) { return hit(idx.s[i]); });
-    var h = '<div class="count">' + g.length + ' متطابق في أكثر من متجر، ' + o.length + ' عرض في كتالوج كارفور، ' + s.length + ' متوفر في متجر واحد.</div>';
+    var h = '<div class="count">' + g.length + ' متطابق في أكثر من متجر، ' + s.length + ' متوفر في متجر واحد.</div>';
     if (!g.length && !o.length && !s.length) { out.innerHTML = '<div class="empty">لا يوجد منتج يطابق «' + esc(q.trim()) + '». جرّب كلمة أقصر أو كما يكتبها المتجر.</div>'; return; }
 
     if (g.length) {
@@ -82,16 +82,6 @@
         h += '<div class="links">';
         items.forEach(function (it) { h += '<a href="' + DOMAIN[it[0]] + it[3] + '">افتح عند ' + esc(LABEL[it[0]]) + '</a>'; });
         h += '</div></div>';
-      });
-    }
-    if (o.length) {
-      h += '<h2>عروض كتالوج كارفور</h2>';
-      o.slice(0, 25).forEach(function (of) {
-        h += '<div class="item">' + nameBlock(of[8], of[0]) +
-             '<div class="row"><span class="store">كارفور</span><span class="price best">' + money(of[1]) + '</span></div>' +
-             '<div class="detail">' + esc(of[3]) + ' · صفحة ' + of[4] + ' من الكتالوج · العرض ساري حتى ' + shortDate(of[6]) +
-             (of[2] ? ' · كان ' + of[2].toFixed(2) : '') + (of[5] ? ' · خصم ' + of[5] + '%' : '') + '</div>' +
-             '<div class="links"><a href="https://eg.ilofo.com/en/carrefour/catalogs/' + of[7] + '">افتح كتالوج كارفور</a></div></div>';
       });
     }
     if (s.length) {

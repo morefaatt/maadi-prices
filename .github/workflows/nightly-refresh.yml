@@ -54,7 +54,7 @@ jobs:
           before = json.loads('''${{ steps.before.outputs.counts }}''' or '{}')
           after = json.load(open('data/data.json')).get('counts', {})
           lines = [f"read {json.load(open('data/data.json'))['read']}"]
-          keys = [k for k in after if k not in ('matched', 'offers')] + ['matched', 'offers']
+          keys = [k for k in after if k != 'matched'] + [k for k in ('matched',) if k in after]
           for k in keys:
               b, a = before.get(k), after.get(k)
               if b is None:

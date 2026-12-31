@@ -1,4 +1,4 @@
-"""Turn the crawled catalogues plus the extracted flyer offers into data/data.json.
+"""Turn the crawled catalogues into data/data.json.
 
 Guards the published file: if a store comes back materially thinner than the last
 published run, this exits non-zero and leaves the previous data.json untouched.
@@ -139,20 +139,10 @@ def main():
             seen_singles[k] = x
     singles = [[x['n'], x['s'], x['p'], x['sz'], x['path'], x['ar'], x.get('img', '')] for x in seen_singles.values()]
 
-    rows = []
-    for f in sorted(os.listdir('offers')):
-        if not f.endswith('.json'):
-            continue
-        o = json.load(open(os.path.join('offers', f)))
-        for r in o['rows']:
-            rows.append([r['name'], r['price'], r.get('was'), r['pack'], r['p'], r.get('off'),
-                         o['valid_to'], o['catalog_id'], r.get('name_ar', '')])
-    best = {}
-    for r in rows:
-        k = (r[0].lower(), r[1], r[3])
-        if k not in best or r[6] > best[k][6]:
-            best[k] = r
-    offers = sorted(best.values(), key=lambda r: (r[6], r[0]))
+    # Catalogue feeds only. The flyer offers were dropped at the user's request on
+    # 31 Dec 2026; the key stays as an empty list so an older installed app that
+    # still reads it does not break.
+    offers = []
 
     # guard: never publish a materially thinner file than the last one
     prev_counts = {}
@@ -179,13 +169,13 @@ def main():
     data = {'read': read, 'area': 'Cairo', 'ref': 'Maadi',
             'domains': DOMAIN,
             'g': out_groups, 's': singles, 'o': offers,
-            'counts': dict(per_store, offers=len(offers), matched=len(out_groups))}
+            'counts': dict(per_store, matched=len(out_groups))}
     with open('data/data.json', 'w', encoding='utf-8') as fh:
         fh.write(json.dumps(data, ensure_ascii=False, separators=(',', ':')))
 
     print(", ".join(f"{s} {n}" for s, n in per_store.items()))
     print(f"{len(out_groups)} matched across stores, {conflicts} dropped for conflicting prices, "
-          f"{len(singles)} single-store rows, {len(offers)} flyer offers")
+          f"{len(singles)} single-store rows")
     return 0
 
 
