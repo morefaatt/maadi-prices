@@ -74,7 +74,7 @@ jobs:
           # fast-forward and the file we just crawled is the one that lands.
           git fetch origin main
           git reset --mixed "origin/main"
-          git add data/data.json
+          git add data/data.json data/data.json.gz
           if git diff --cached --quiet; then
             echo "the fresh dataset matches what is already published"
             echo "changed=false" >> "$GITHUB_OUTPUT"
