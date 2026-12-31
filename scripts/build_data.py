@@ -136,6 +136,52 @@ def main():
                 'c': ckey,
             })
 
+    # Flyer offers: a price printed on a flyer with the dates it is good for, read
+    # from the catalogues the ilofo channel indexes. They carry src='flyer' and
+    # valid_to, are never given a match key (so a flyer price cannot become the
+    # "cheapest" half of a cross-store pair by accident), and an expired flyer is
+    # dropped the day after it stops being true rather than lingering as a price.
+    today = datetime.date.today().isoformat()
+    flyer_count = 0
+    fdir = 'data/flyers'
+    if os.path.isdir(fdir):
+        for fn in sorted(os.listdir(fdir)):
+            if not fn.endswith('.json'):
+                continue
+            try:
+                rec = json.load(open(os.path.join(fdir, fn)))
+            except Exception as e:
+                print(f"unreadable flyer {fn}: {e}", file=sys.stderr)
+                continue
+            if not rec.get('rows') or (rec.get('valid_to') or '') < today:
+                continue
+            for r in rec['rows']:
+                name = (r.get('name') or r.get('name_ar') or '').strip()
+                try:
+                    price = float(r.get('price') or 0)
+                except Exception:
+                    price = 0
+                if not name or price <= 0:
+                    continue
+                ckey, _how = classify(rec.get('title', ''), name)
+                prods.append({
+                    'n': name,
+                    'ar': (r.get('name_ar') or '').strip(),
+                    's': rec['store'],
+                    'p': price,
+                    'sz': (r.get('pack') or '').strip(),
+                    'path': rec.get('url', ''),
+                    'img': '',
+                    'k': None,
+                    'c': r.get('cat') or ckey,
+                    'src': 'flyer',
+                    'valid_to': rec.get('valid_to', ''),
+                })
+                flyer_count += 1
+    if flyer_count:
+        per_store['bim'] = flyer_count
+        print(f"{flyer_count} flyer rows in from {fdir}", file=sys.stderr)
+
     groups = collections.defaultdict(list)
     for x in prods:
         if x['k']:
@@ -172,7 +218,13 @@ def main():
     # order meant a category or a search only ever showed the first store in the file.
     per_store_rows = collections.defaultdict(list)
     for x in seen_singles.values():
-        per_store_rows[x['s']].append([x['n'], x['s'], x['p'], x['sz'], x['path'], x['ar'], x.get('img', ''), x['c']])
+        row = [x['n'], x['s'], x['p'], x['sz'], x['path'], x['ar'], x.get('img', ''), x['c']]
+        # A flyer row carries its source and the date it stops being true; a
+        # catalogue row carries neither, which is how the two stay distinguishable.
+        if x.get('src') == 'flyer':
+            row.append('flyer')
+            row.append(x.get('valid_to', ''))
+        per_store_rows[x['s']].append(row)
     order = [s for s in STORES if s in per_store_rows] + [s for s in per_store_rows if s not in STORES]
     singles, i = [], 0
     while True:

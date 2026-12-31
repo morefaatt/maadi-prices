@@ -18,6 +18,10 @@
     var h = +m[4], suf = h >= 12 ? 'م' : 'ص', hh = h % 12 === 0 ? 12 : h % 12;
     return (+m[1]) + ' ' + MONTHS[i] + ' ' + m[3] + '، ' + hh + ':' + m[5] + ' ' + suf;
   }
+  function shortDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    return m ? (+m[3]) + ' ' + MONTHS[(+m[2]) - 1] + ' ' + m[1] : (iso || '');
+  }
   function norm(s) {
     s = String(s).toLowerCase();
     s = s.replace(/[\u064B-\u0652\u0670\u0640]/g, '');
@@ -252,8 +256,10 @@
     if (sv.length) {
       h += '<h2>متوفر في متجر واحد</h2>';
       mixByStore(sv, limit).forEach(function (sg) {
+        var flyerBadge = sg[8] === 'flyer'
+          ? '<span class="flyer">عرض مجلة · ساري حتى ' + esc(shortDate(sg[9])) + '</span>' : '';
         h += '<div class="card">' + nameBlock(sg[5], sg[0], sg[6]) +
-             '<div class="row"><span class="store"><b>' + esc(LABEL[sg[1]] || sg[1]) + '</b>' + (sg[3] ? ' · ' + esc(sg[3]) : '') + '</span><span class="price">' + money(sg[2]) + '</span></div>' +
+             '<div class="row"><span class="store"><b>' + esc(LABEL[sg[1]] || sg[1]) + '</b>' + (sg[3] ? ' · ' + esc(sg[3]) : '') + flyerBadge + '</span><span class="price">' + money(sg[2]) + '</span></div>' +
              '<div class="links"><a href="' + DOMAIN[sg[1]] + sg[4] + '">افتح عند ' + esc(LABEL[sg[1]] || sg[1]) + '</a></div></div>';
         shown++;
       });
