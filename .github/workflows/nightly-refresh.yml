@@ -89,8 +89,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # A push made with the workflow token does not trigger other workflows,
-          # so ask the APK build to run itself.
+          # A release is a version he installs, so it only goes out when the dataset
+          # meets the condition he set: six stores showing, BIM among them. Until
+          # then the nightly still refreshes the data (the app and page read it
+          # live) and leaves the last good build alone.
+          stores=$(python - <<'PY'
+          import json
+          counts = json.load(open('data/data.json')).get('counts', {})
+          print(len([k for k, v in counts.items() if v and k != 'matched']))
+          PY
+          )
+          echo "stores in this dataset: $stores"
+          if [ "$stores" -lt 6 ]; then
+            echo "fewer than six stores: data refreshed, no new version cut"
+            exit 0
+          fi
           gh workflow run build.yml --ref main
 
       - name: Say what happened
