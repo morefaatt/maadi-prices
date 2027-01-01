@@ -8,6 +8,7 @@ on:
     - cron: '0 3 * * *'
     - cron: '0 5 * * *'
     - cron: '0 7 * * *'
+    - cron: '45 9 * * *'  # TEMPORARY probe: prove the schedule path fires and commits
   workflow_dispatch:
 
 # Everything this job writes, it writes with the run's own token: no personal
@@ -25,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      FRESH_HOURS: '4'
+      FRESH_HOURS: '0'  # TEMPORARY probe
     steps:
       - uses: actions/checkout@v4
         with:
