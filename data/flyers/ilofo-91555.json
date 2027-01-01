@@ -1,0 +1,134 @@
+{
+ "catalog_id": "ilofo-91555",
+ "store": "bim",
+ "type": "flyer",
+ "title": "عروض بيم ماركت مصر من ٣١ ديسمبر ٢٠٢٦ حتى ٦ يناير ٢٠٢٧ عروض السناكس",
+ "valid_from": "2026-12-31",
+ "valid_to": "2027-01-06",
+ "url": "https://eg.ilofo.com/bim/catalogs/91555",
+ "image": "https://cdn.ilofo.com/img/1200x800/storage/catalogs/img/91555/0037df18792313c81798754091.jpg",
+ "read_at": "2027-01-01T04:45:00+02:00",
+ "source": "flyer",
+ "rows": [
+  {
+   "p": 1,
+   "cat": "sweets",
+   "name": "",
+   "name_ar": "سيلبي كريمة شوكولاتة بندق ٤٠٠ جم",
+   "pack": "400 جم",
+   "price": 169.95,
+   "was": null,
+   "off": null
+  },
+  {
+   "p": 1,
+   "cat": "snacks",
+   "name": "",
+   "name_ar": "نو موباطس شبيسي ٤٠ جم",
+   "pack": "40 جم",
+   "price": 10.95,
+   "was": null,
+   "off": null
+  },
+  {
+   "p": 1,
+   "cat": "snacks",
+   "name": "",
+   "name_ar": "بينت بتر زبدة الفول السوداني ٤٥٠ جم",
+   "pack": "450 جم",
+   "price": 119.95,
+   "was": null,
+   "off": null
+  },
+  {
+   "p": 1,
+   "cat": "sweets",
+   "name": "",
+   "name_ar": "شوكس بار شوكولاتة محشوة لوجا ٢٠ جم",
+   "pack": "20 جم",
+   "price": 4.95,
+   "was": null,
+   "off": null
+  },
+  {
+   "p": 1,
+   "cat": "sweets",
+   "name": "",
+   "name_ar": "شوكس بار شوكولاتة محشوة لوجا ٢٠ جم (ثاني)",
+   "pack": "20 جم",
+   "price": 7.95,
+   "was": null,
+   "off": null
+  },
+  {
+   "p": 1,
+   "cat": "biscuits",
+   "name": "",
+   "name_ar": "تنديكي كريمالي جوفريت",
+   "pack": "",
+   "price": 59.95,
+   "was": null,
+   "off": null
+  },
+  {
+   "p": 1,
+   "cat": "biscuits",
+   "name": "",
+   "name_ar": "كاسي كيك كاكاو محشو شوكولاتة كراميل",
+   "pack": "",
+   "price": 9.95,
+   "was": null,
+   "off": null
+  },
+  {
+   "p": 1,
+   "cat": "biscuits",
+   "name": "",
+   "name_ar": "سناك بيتي بوكس محشو كريمة كاكاو",
+   "pack": "",
+   "price": 5.95,
+   "was": null,
+   "off": null
+  },
+  {
+   "p": 1,
+   "cat": "biscuits",
+   "name": "",
+   "name_ar": "سناك بيتي ساندويتش كريمة",
+   "pack": "",
+   "price": 8.95,
+   "was": null,
+   "off": null
+  },
+  {
+   "p": 1,
+   "cat": "biscuits",
+   "name": "",
+   "name_ar": "اكس ون بسكويت مغطى شوكولاتة كراميل ٢٠ جم",
+   "pack": "20 جم",
+   "price": 7.95,
+   "was": null,
+   "off": null
+  },
+  {
+   "p": 1,
+   "cat": "sweets",
+   "name": "",
+   "name_ar": "نو فلو حلويات أشكال",
+   "pack": "",
+   "price": 24.95,
+   "was": null,
+   "off": null
+  },
+  {
+   "p": 1,
+   "cat": "biscuits",
+   "name": "",
+   "name_ar": "دايل بسكويت بالبندق ٤٠ جم",
+   "pack": "40 جم",
+   "price": 4.95,
+   "was": null,
+   "off": null
+  }
+ ]
+}

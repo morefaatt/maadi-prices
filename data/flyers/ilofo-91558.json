@@ -1,0 +1,44 @@
+{
+ "catalog_id": "ilofo-91558",
+ "store": "bim",
+ "type": "flyer",
+ "title": "عروض بيم ماركت مصر من ١ حتى ٣ يناير ٢٠٢٧ عروض أساسيات المطبخ",
+ "valid_from": "2027-01-01",
+ "valid_to": "2027-01-03",
+ "url": "https://eg.ilofo.com/bim/catalogs/91558",
+ "image": "https://cdn.ilofo.com/img/1200x800/storage/catalogs/img/91558/cbeaba597fa6b0891798754251.jpg",
+ "read_at": "2027-01-01T04:45:00+02:00",
+ "source": "flyer",
+ "rows": [
+  {
+   "p": 1,
+   "cat": "grains",
+   "name": "",
+   "name_ar": "افسانه أرز عريض الحبة ٥ كجم",
+   "pack": "5 كجم",
+   "price": 154.95,
+   "was": 169.95,
+   "off": 10
+  },
+  {
+   "p": 1,
+   "cat": "grains",
+   "name": "",
+   "name_ar": "اكله هنيه دقيق اسمر مجدي ١ كجم",
+   "pack": "1 كجم",
+   "price": 32.95,
+   "was": 38.95,
+   "off": 15
+  },
+  {
+   "p": 1,
+   "cat": "grains",
+   "name": "",
+   "name_ar": "الملكه مكرونة أنواع",
+   "pack": "",
+   "price": 35.95,
+   "was": 39.95,
+   "off": 11
+  }
+ ]
+}

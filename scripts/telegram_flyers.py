@@ -83,6 +83,12 @@ def dates_of(text, posted):
         # the year's first two digits must not read as a day
         for m in re.finditer(re.escape(name) + r'\s*(\d{1,2})(?!\d)', t):
             found.append((int(m.group(1)), num))
+    # "من ١ حتى ٣ يناير" names the month once, after the second day
+    for m in re.finditer(r'من\s*(\d{1,2})\s*(?:حتى|إلى|-)\s*(\d{1,2})\s*([^\W\d_]+)', t):
+        num = MONTHS.get(m.group(3))
+        if num:
+            found.append((int(m.group(1)), num))
+            found.append((int(m.group(2)), num))
     for m in re.finditer(r'(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?', t):
         found.append((int(m.group(1)), int(m.group(2))))
     posted_day = datetime.fromisoformat(posted.replace('Z', '+00:00')) if posted else datetime.now(timezone.utc)

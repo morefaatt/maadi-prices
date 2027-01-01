@@ -1,0 +1,84 @@
+{
+ "catalog_id": "ilofo-91556",
+ "store": "bim",
+ "type": "flyer",
+ "title": "عروض بيم ماركت مصر من ١ حتى ٣ يناير ٢٠٢٧ عرض نهاية الإسبوع",
+ "valid_from": "2027-01-01",
+ "valid_to": "2027-01-03",
+ "url": "https://eg.ilofo.com/bim/catalogs/91556",
+ "image": "https://cdn.ilofo.com/img/1200x800/storage/catalogs/img/91556/2defc56b9b62e0aa1798754150.jpg",
+ "read_at": "2027-01-01T04:45:00+02:00",
+ "source": "flyer",
+ "rows": [
+  {
+   "p": 1,
+   "cat": "oils",
+   "name": "",
+   "name_ar": "صولي زيت ذرة ١ لتر",
+   "pack": "1 لتر",
+   "price": 69.95,
+   "was": 73.95,
+   "off": 5
+  },
+  {
+   "p": 1,
+   "cat": "oils",
+   "name": "",
+   "name_ar": "صولي زيت دوار الشمس ٥ لتر",
+   "pack": "5 لتر",
+   "price": 455.95,
+   "was": 478.95,
+   "off": 5
+  },
+  {
+   "p": 1,
+   "cat": "oils",
+   "name": "",
+   "name_ar": "حلوه زيت خليط ٢.٥ لتر",
+   "pack": "2.5 لتر",
+   "price": 203.95,
+   "was": 215.95,
+   "off": 5
+  },
+  {
+   "p": 1,
+   "cat": "oils",
+   "name": "",
+   "name_ar": "حلوه زيت خليط ١ لتر",
+   "pack": "1 لتر",
+   "price": 69.95,
+   "was": 73.95,
+   "off": 5
+  },
+  {
+   "p": 1,
+   "cat": "oils",
+   "name": "",
+   "name_ar": "حلوه زيت خليط ٤.٥ لتر",
+   "pack": "4.5 لتر",
+   "price": 407.95,
+   "was": 428.95,
+   "off": 5
+  },
+  {
+   "p": 1,
+   "cat": "oils",
+   "name": "",
+   "name_ar": "عافية زيت عباد الشمس ٢.٥ لتر",
+   "pack": "2.5 لتر",
+   "price": 249.95,
+   "was": 265.95,
+   "off": 6
+  },
+  {
+   "p": 1,
+   "cat": "oils",
+   "name": "",
+   "name_ar": "عافية زيت عباد الشمس ١ لتر",
+   "pack": "1 لتر",
+   "price": 80.95,
+   "was": 85.95,
+   "off": 6
+  }
+ ]
+}

@@ -1,0 +1,114 @@
+{
+ "catalog_id": "ilofo-91559",
+ "store": "bim",
+ "type": "flyer",
+ "title": "عروض بيم ماركت مصر من ٣١ ديسمبر ٢٠٢٦ حتى ٣ يناير ٢٠٢٧ إحتياجات البيت",
+ "valid_from": "2026-12-31",
+ "valid_to": "2027-01-03",
+ "url": "https://eg.ilofo.com/bim/catalogs/91559",
+ "image": "https://cdn.ilofo.com/img/1200x800/storage/catalogs/img/91559/deba3249c229d2321798754292.jpg",
+ "read_at": "2027-01-01T04:45:00+02:00",
+ "source": "flyer",
+ "rows": [
+  {
+   "p": 1,
+   "cat": "oils",
+   "name": "",
+   "name_ar": "زيت زيتون بكر ممتاز ٥٠٠ مل",
+   "pack": "500 مل",
+   "price": 239.95,
+   "was": 275.95,
+   "off": 13
+  },
+  {
+   "p": 1,
+   "cat": "drinks",
+   "name": "",
+   "name_ar": "عصير جويس نكتار أنواع ١ لتر",
+   "pack": "1 لتر",
+   "price": 29.95,
+   "was": 37.95,
+   "off": 21
+  },
+  {
+   "p": 1,
+   "cat": "drinks",
+   "name": "",
+   "name_ar": "عصير جويس نكتار جوافة",
+   "pack": "",
+   "price": 32.95,
+   "was": 39.95,
+   "off": 17
+  },
+  {
+   "p": 1,
+   "cat": "cheese",
+   "name": "",
+   "name_ar": "دومتي جبنة رومي مبشورة",
+   "pack": "",
+   "price": 84.95,
+   "was": 90.95,
+   "off": 6
+  },
+  {
+   "p": 1,
+   "cat": "spices",
+   "name": "",
+   "name_ar": "جيفركس ملخبطية مفرومة",
+   "pack": "",
+   "price": 19.95,
+   "was": 23.95,
+   "off": 15
+  },
+  {
+   "p": 1,
+   "cat": "sweets",
+   "name": "",
+   "name_ar": "سيلبي كريمة شوكولاتة بندق ٤٠٠ جم",
+   "pack": "400 جم",
+   "price": 139.95,
+   "was": 169.95,
+   "off": 18
+  },
+  {
+   "p": 1,
+   "cat": "cans",
+   "name": "",
+   "name_ar": "امتنان عسل نحل ٤٠٠ جم",
+   "pack": "400 جم",
+   "price": 119.95,
+   "was": 144.95,
+   "off": 17
+  },
+  {
+   "p": 1,
+   "cat": "breakfast",
+   "name": "",
+   "name_ar": "البعد بيتو فور متوازن",
+   "pack": "",
+   "price": 62.95,
+   "was": 84.95,
+   "off": 25
+  },
+  {
+   "p": 1,
+   "cat": "paper",
+   "name": "",
+   "name_ar": "وايت مايستيك مناديل وجه ماجيك",
+   "pack": "",
+   "price": 29.95,
+   "was": 39.95,
+   "off": 24
+  },
+  {
+   "p": 1,
+   "cat": "personal",
+   "name": "",
+   "name_ar": "لوكس صابونة للوجه ١٢٠ جم",
+   "pack": "120 جم",
+   "price": 36.95,
+   "was": 38.95,
+   "off": 5
+  }
+ ]
+}

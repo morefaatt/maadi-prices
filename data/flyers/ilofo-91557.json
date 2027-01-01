@@ -1,0 +1,24 @@
+{
+ "catalog_id": "ilofo-91557",
+ "store": "bim",
+ "type": "flyer",
+ "title": "عروض بيم ماركت مصر من ١ حتى ٢ يناير ٢٠٢٧ عروض البيض",
+ "valid_from": "2027-01-01",
+ "valid_to": "2027-01-02",
+ "url": "https://eg.ilofo.com/bim/catalogs/91557",
+ "image": "https://cdn.ilofo.com/img/1200x800/storage/catalogs/img/91557/eacc13c0a521f5d21798754202.jpg",
+ "read_at": "2027-01-01T04:45:00+02:00",
+ "source": "flyer",
+ "rows": [
+  {
+   "p": 1,
+   "cat": "cheese",
+   "name": "",
+   "name_ar": "ديريا بيض أبيض ٣٠ بيضة",
+   "pack": "30 بيضة",
+   "price": 118.95,
+   "was": 136.95,
+   "off": 13
+  }
+ ]
+}
