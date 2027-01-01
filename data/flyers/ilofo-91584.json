@@ -1,0 +1,22 @@
+{
+ "catalog_id": "ilofo-91584",
+ "store": "royal-house",
+ "type": "flyer",
+ "title": "عروض رويال هاوس مصر من ١ حتى ٩ يناير ٢٠٢٧ عروض نهاية الأسبوع",
+ "valid_from": "2027-01-01",
+ "valid_to": "2027-01-09",
+ "url": "https://eg.ilofo.com/royal-house/catalogs/91584",
+ "read_at": "2027-01-01T10:15:00+02:00",
+ "source": "flyer",
+ "rows": [
+  {
+   "p": 1,
+   "cat": "sweets",
+   "name": "Galaxy",
+   "name_ar": "جالكسي جواهر ١٧٥ جم",
+   "pack": "175 جم",
+   "price": 255.75,
+   "was": 269.75
+  }
+ ]
+}

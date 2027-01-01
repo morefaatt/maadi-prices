@@ -1,13 +1,23 @@
 (function () {
   var D = null;
-  var LABEL = { spinneys: 'سبينس', seoudi: 'سعودي', hyperone: 'هايبر وان', gourmet: 'جورميه', metro: 'مترو', bim: 'بيم' };
-  var ORDER = ['spinneys', 'seoudi', 'hyperone', 'gourmet', 'metro', 'bim'];
+  var LABEL = { spinneys: 'سبينس', seoudi: 'سعودي', hyperone: 'هايبر وان', gourmet: 'جورميه', metro: 'مترو',
+    bim: 'بيم', carrefour: 'كارفور', kazyon: 'كازيون', supeco: 'سوبيكو', 'al-rayah-market': 'الراية',
+    'royal-house': 'رويال هاوس', 'hyper-aswaq-el-sharqiya': 'هايبر أسواق الشرقية', 'awlad-ragab': 'أولاد رجب',
+    'abo-el-soud-hyper': 'أبو السعود', 'hyper-al-nisr': 'هايبر النسر' };
+  var ORDER = ['spinneys', 'seoudi', 'hyperone', 'gourmet', 'metro', 'bim', 'carrefour', 'supeco', 'kazyon',
+    'al-rayah-market', 'awlad-ragab', 'royal-house', 'hyper-aswaq-el-sharqiya', 'hyper-al-nisr', 'abo-el-soud-hyper'];
   var DOMAIN = { spinneys: 'https://spinneys-egypt.com/en/', seoudi: 'https://seoudisupermarket.com/en/',
     hyperone: 'https://www.hyperone.com.eg/en/product/', gourmet: 'https://gourmetegypt.com/',
     metro: 'https://egypt.metro-markets.com/product/' };
   var MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   var AR = '٠١٢٣٤٥٦٧٨٩', FA = '۰۱۲۳۴۵۶۷۸۹';
 
+  // A flyer row's link is the catalogue URL itself; a catalogue row's is a path on
+  // the store's own site.
+  function linkFor(store, path) {
+    if (/^https?:/i.test(path || '')) return path;
+    return (DOMAIN[store] || '') + (path || '');
+  }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function money(v) { return v.toFixed(2) + ' EGP'; }
   function friendly(raw) {
@@ -248,7 +258,7 @@
                '<span class="price' + (it[1] === best ? ' best' : '') + '">' + money(it[1]) + '</span></div>';
         });
         h += '<div class="links">';
-        items.forEach(function (it) { h += '<a href="' + DOMAIN[it[0]] + it[3] + '">افتح عند ' + esc(LABEL[it[0]] || it[0]) + '</a>'; });
+        items.forEach(function (it) { h += '<a href="' + esc(linkFor(it[0], it[3])) + '">افتح عند ' + esc(LABEL[it[0]] || it[0]) + '</a>'; });
         h += '</div></div>';
         shown++;
       });
@@ -260,7 +270,7 @@
           ? '<span class="flyer">عرض مجلة · ساري حتى ' + esc(shortDate(sg[9])) + '</span>' : '';
         h += '<div class="card">' + nameBlock(sg[5], sg[0], sg[6]) +
              '<div class="row"><span class="store"><b>' + esc(LABEL[sg[1]] || sg[1]) + '</b>' + (sg[3] ? ' · ' + esc(sg[3]) : '') + flyerBadge + '</span><span class="price">' + money(sg[2]) + '</span></div>' +
-             '<div class="links"><a href="' + DOMAIN[sg[1]] + sg[4] + '">افتح عند ' + esc(LABEL[sg[1]] || sg[1]) + '</a></div></div>';
+             '<div class="links"><a href="' + esc(linkFor(sg[1], sg[4])) + '">افتح عند ' + esc(LABEL[sg[1]] || sg[1]) + '</a></div></div>';
         shown++;
       });
     }

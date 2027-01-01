@@ -1,0 +1,53 @@
+{
+ "catalog_id": "ilofo-91575",
+ "store": "carrefour",
+ "type": "flyer",
+ "title": "عروض كارفور مصر من ١ حتى ١٢ يناير ٢٠٢٧ عيد ميلاد كارفور السنوي",
+ "valid_from": "2027-01-01",
+ "valid_to": "2027-01-12",
+ "url": "https://eg.ilofo.com/carrefour/catalogs/91575",
+ "read_at": "2027-01-01T10:15:00+02:00",
+ "source": "flyer",
+ "rows": [
+  {
+   "p": 1,
+   "cat": "household",
+   "name": "Granite",
+   "name_ar": "طقم حلل جرانيت ١٣ قطعة",
+   "pack": "13 قطعة",
+   "price": 3888.0,
+   "was": 8499.0,
+   "off": 54
+  },
+  {
+   "p": 1,
+   "cat": "household",
+   "name": "Granite",
+   "name_ar": "طقم حلل جرانيت ٧ قطع",
+   "pack": "7 قطع",
+   "price": 888.0,
+   "was": 2399.0,
+   "off": 62
+  },
+  {
+   "p": 1,
+   "cat": "household",
+   "name": "",
+   "name_ar": "طقم صواني أوبال ٣ قطع",
+   "pack": "3 قطع",
+   "price": 299.0,
+   "was": 599.0,
+   "off": 50
+  },
+  {
+   "p": 1,
+   "cat": "household",
+   "name": "",
+   "name_ar": "طقم عشاء أركوبال ٢٤ قطعة",
+   "pack": "24 قطعة",
+   "price": 999.0,
+   "was": 2499.0,
+   "off": 60
+  }
+ ]
+}

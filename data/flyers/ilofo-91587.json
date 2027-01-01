@@ -1,0 +1,29 @@
+{
+ "catalog_id": "ilofo-91587",
+ "store": "awlad-ragab",
+ "type": "flyer",
+ "title": "عروض أولاد رجب من ٣١ ديسمبر ٢٠٢٦ حتى ٢ يناير ٢٠٢٧ عروض الويك اند",
+ "valid_from": "2026-12-31",
+ "valid_to": "2027-01-02",
+ "url": "https://eg.ilofo.com/awlad-ragab/catalogs/91587",
+ "read_at": "2027-01-01T10:15:00+02:00",
+ "source": "flyer",
+ "rows": [
+  {
+   "p": 1,
+   "cat": "cheese",
+   "name": "",
+   "name_ar": "جبنة براميلي طبيعي سادة/فلفل ٥٠٠ جم",
+   "pack": "500 جم",
+   "price": 42.99
+  },
+  {
+   "p": 1,
+   "cat": "sweets",
+   "name": "",
+   "name_ar": "الأحفاد حلاوة سادة ٥٠٠ جم",
+   "pack": "500 جم",
+   "price": 22.99
+  }
+ ]
+}

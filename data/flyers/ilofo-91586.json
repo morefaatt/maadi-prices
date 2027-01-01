@@ -1,0 +1,21 @@
+{
+ "catalog_id": "ilofo-91586",
+ "store": "hyper-aswaq-el-sharqiya",
+ "type": "flyer",
+ "title": "عروض هايبر أسواق الشرقية بفرع غمرة من ٣١ ديسمبر ٢٠٢٦ حتى ٢ يناير ٢٠٢٧",
+ "valid_from": "2026-12-31",
+ "valid_to": "2027-01-02",
+ "url": "https://eg.ilofo.com/hyper-aswaq-el-sharqiya/catalogs/91586",
+ "read_at": "2027-01-01T10:15:00+02:00",
+ "source": "flyer",
+ "rows": [
+  {
+   "p": 1,
+   "cat": "cheese",
+   "name": "",
+   "name_ar": "جبنة براميلي سادة ٢٥٠ جم",
+   "pack": "250 جم",
+   "price": 39.99
+  }
+ ]
+}

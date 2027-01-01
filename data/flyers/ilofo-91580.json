@@ -1,0 +1,22 @@
+{
+ "catalog_id": "ilofo-91580",
+ "store": "al-rayah-market",
+ "type": "flyer",
+ "title": "عروض الراية ماركت مصر من ٣١ ديسمبر ٢٠٢٦ حتى ٩ يناير ٢٠٢٧ عروض اللحوم",
+ "valid_from": "2026-12-31",
+ "valid_to": "2027-01-09",
+ "url": "https://eg.ilofo.com/al-rayah-market/catalogs/91580",
+ "read_at": "2027-01-01T10:15:00+02:00",
+ "source": "flyer",
+ "rows": [
+  {
+   "p": 1,
+   "cat": "meat",
+   "name": "",
+   "name_ar": "اسكالوب كندوز بلدي صافي ١ كجم",
+   "pack": "1 كجم",
+   "price": 509.95,
+   "was": 555.5
+  }
+ ]
+}

@@ -1,0 +1,67 @@
+{
+ "catalog_id": "ilofo-91576",
+ "store": "carrefour",
+ "type": "flyer",
+ "title": "عروض كارفور مصر من ١ حتى ١٢ يناير ٢٠٢٧ عروض رمضان كريم",
+ "valid_from": "2027-01-01",
+ "valid_to": "2027-01-12",
+ "url": "https://eg.ilofo.com/carrefour/catalogs/91576",
+ "read_at": "2027-01-01T10:15:00+02:00",
+ "source": "flyer",
+ "rows": [
+  {
+   "p": 1,
+   "cat": "cans",
+   "name": "",
+   "name_ar": "بوكس رمضان ٢٠٢٧ ٧ أصناف",
+   "pack": "7 أصناف",
+   "price": 199.0
+  },
+  {
+   "p": 1,
+   "cat": "snacks",
+   "name": "",
+   "name_ar": "عين جمل ٥٠٠ جم",
+   "pack": "500 جم",
+   "price": 129.0,
+   "was": 149.0,
+   "off": 13
+  },
+  {
+   "p": 1,
+   "cat": "cans",
+   "name": "",
+   "name_ar": "جوز هند مطحون فاخر ٥٠٠ جم",
+   "pack": "500 جم",
+   "price": 49.0,
+   "was": 59.0,
+   "off": 16
+  },
+  {
+   "p": 1,
+   "cat": "grains",
+   "name": "El Doha",
+   "name_ar": "سكر ٨٠٠ جم",
+   "pack": "800 جم",
+   "price": 29.99,
+   "was": 41.99,
+   "off": 28
+  },
+  {
+   "p": 1,
+   "cat": "oils",
+   "name": "Sunrise",
+   "name_ar": "زيت عباد الشمس ٧٠٠ مل",
+   "pack": "700 مل",
+   "price": 52.99
+  },
+  {
+   "p": 1,
+   "cat": "cheese",
+   "name": "Domty",
+   "name_ar": "دومتي جبنة ٨٥٠ جم",
+   "pack": "850 جم",
+   "price": 24.99
+  }
+ ]
+}

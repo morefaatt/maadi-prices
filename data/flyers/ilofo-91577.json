@@ -1,0 +1,53 @@
+{
+ "catalog_id": "ilofo-91577",
+ "store": "carrefour",
+ "type": "flyer",
+ "title": "عروض كارفور مصر من ١ حتى ٣ يناير ٢٠٢٧ عروض الفريش فود",
+ "valid_from": "2027-01-01",
+ "valid_to": "2027-01-03",
+ "url": "https://eg.ilofo.com/carrefour/catalogs/91577",
+ "read_at": "2027-01-01T10:15:00+02:00",
+ "source": "flyer",
+ "rows": [
+  {
+   "p": 1,
+   "cat": "cheese",
+   "name": "",
+   "name_ar": "جبنة رومي بسطارخة ١ كجم",
+   "pack": "1 كجم",
+   "price": 74.99,
+   "was": 92.99,
+   "off": 19
+  },
+  {
+   "p": 1,
+   "cat": "grains",
+   "name": "",
+   "name_ar": "أرز ١ كجم",
+   "pack": "1 كجم",
+   "price": 64.99,
+   "was": 75.99,
+   "off": 14
+  },
+  {
+   "p": 1,
+   "cat": "frozen",
+   "name": "",
+   "name_ar": "جمبري مجمد مقشر ٨٠/١٢٠ ١ كجم",
+   "pack": "1 كجم",
+   "price": 589.99,
+   "was": 854.99,
+   "off": 30
+  },
+  {
+   "p": 1,
+   "cat": "meat",
+   "name": "",
+   "name_ar": "مكعبات بقري بلدي",
+   "pack": "",
+   "price": 408.99,
+   "was": 509.99,
+   "off": 19
+  }
+ ]
+}

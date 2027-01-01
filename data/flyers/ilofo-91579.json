@@ -1,0 +1,53 @@
+{
+ "catalog_id": "ilofo-91579",
+ "store": "carrefour",
+ "type": "flyer",
+ "title": "عروض كارفور مصر من ١ حتى ٣١ يناير ٢٠٢٧ أسعار شير",
+ "valid_from": "2027-01-01",
+ "valid_to": "2027-01-31",
+ "url": "https://eg.ilofo.com/carrefour/catalogs/91579",
+ "read_at": "2027-01-01T10:15:00+02:00",
+ "source": "flyer",
+ "rows": [
+  {
+   "p": 1,
+   "cat": "cheese",
+   "name": "",
+   "name_ar": "حليب كامل الدسم ٤٥٠ مل",
+   "pack": "450 مل",
+   "price": 19.99,
+   "was": 23.5,
+   "off": 14
+  },
+  {
+   "p": 1,
+   "cat": "sweets",
+   "name": "El Rasheed",
+   "name_ar": "حلاوة طحينية سادة ١٣٥٠ جم",
+   "pack": "1350 جم",
+   "price": 196.99,
+   "was": 218.99,
+   "off": 10
+  },
+  {
+   "p": 1,
+   "cat": "cleaning",
+   "name": "OXI",
+   "name_ar": "سائل أطباق ٢.٥ لتر",
+   "pack": "2.5 لتر",
+   "price": 109.99,
+   "was": 129.99,
+   "off": 15
+  },
+  {
+   "p": 1,
+   "cat": "paper",
+   "name": "Soft",
+   "name_ar": "مناديل جليسرين ٣٠ منديل",
+   "pack": "30",
+   "price": 99.99,
+   "was": 120.99,
+   "off": 17
+  }
+ ]
+}
