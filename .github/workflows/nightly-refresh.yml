@@ -1,11 +1,17 @@
 name: nightly-refresh
 
-# 03:00 UTC = 05:00 Cairo
+# 03:00 UTC = 05:00 Cairo. GitHub's scheduler can delay or drop a fire, so the
+# same refresh is queued three times and the freshness guard below lets only the
+# first one that lands crawl; the later ones exit without touching a store.
 on:
   schedule:
     - cron: '0 3 * * *'
+    - cron: '0 5 * * *'
+    - cron: '0 7 * * *'
   workflow_dispatch:
 
+# Everything this job writes, it writes with the run's own token: no personal
+# login, no machine of anyone's to keep signed in.
 permissions:
   contents: write
   actions: write
@@ -18,12 +24,37 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    env:
+      FRESH_HOURS: '4'
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: true
 
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
+      - name: Skip when a run has already refreshed the dataset today
+        id: fresh
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import datetime, json, os, sys
+          skip = "false"
+          try:
+              read = json.load(open('data/data.json')).get('read', '')
+              # "01 Jan 2027, 10:59" is Cairo wall-clock time, which is UTC+2.
+              stamp = datetime.datetime.strptime(read, "%d %b %Y, %H:%M").replace(
+                  tzinfo=datetime.timezone(datetime.timedelta(hours=2)))
+              age = (datetime.datetime.now(datetime.timezone.utc) - stamp).total_seconds() / 3600
+              sys.stderr.write("dataset last read %.1f h ago\n" % age)
+              if age < float(os.environ.get("FRESH_HOURS", "4")):
+                  skip = "true"
+          except Exception as exc:
+              sys.stderr.write("could not age the dataset: %s\n" % exc)
+          print("skip=" + skip)
+          PY
 
       - name: Remember what was published last time
         id: before
@@ -37,15 +68,18 @@ jobs:
           PY
 
       - name: Crawl the catalogues
+        if: steps.fresh.outputs.skip != 'true' || github.event_name == 'workflow_dispatch'
         run: |
           python scripts/crawl.py
           python scripts/crawl_more.py
 
       - name: Build the dataset
+        if: steps.fresh.outputs.skip != 'true' || github.event_name == 'workflow_dispatch'
         run: python scripts/build_data.py
 
       - name: Commit the fresh dataset
         id: commit
+        if: steps.fresh.outputs.skip != 'true' || github.event_name == 'workflow_dispatch'
         run: |
           git config user.name "maadi-refresh"
           git config user.email "maadi-refresh@users.noreply.github.com"
@@ -81,7 +115,7 @@ jobs:
             exit 0
           fi
           git commit -F /tmp/summary.txt
-          git push
+          git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
       - name: Rebuild the app so its bundled copy is fresh
