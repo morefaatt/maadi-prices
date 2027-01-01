@@ -268,7 +268,12 @@ def main():
         except Exception:
             prev_counts = {}
     thin = []
+    # Only the crawled catalogue stores are a health signal here. Flyer volume rises
+    # and falls with which catalogues are running, so a flyer store dropping is the
+    # offers changing, not a failed crawl.
     for store, n in per_store.items():
+        if store in flyer_counts:
+            continue
         before = prev_counts.get(store)
         if before and n < before * THIN_FLOOR:
             thin.append(f"{store}: {n} now vs {before} last run")
