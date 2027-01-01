@@ -142,7 +142,7 @@ def main():
     # "cheapest" half of a cross-store pair by accident), and an expired flyer is
     # dropped the day after it stops being true rather than lingering as a price.
     today = datetime.date.today().isoformat()
-    flyer_count = 0
+    flyer_counts = collections.Counter()
     fdir = 'data/flyers'
     if os.path.isdir(fdir):
         for fn in sorted(os.listdir(fdir)):
@@ -177,10 +177,14 @@ def main():
                     'src': 'flyer',
                     'valid_to': rec.get('valid_to', ''),
                 })
-                flyer_count += 1
-    if flyer_count:
-        per_store['bim'] = flyer_count
-        print(f"{flyer_count} flyer rows in from {fdir}", file=sys.stderr)
+                flyer_counts[rec['store']] += 1
+    if flyer_counts:
+        # Every flyer store needs a count of its own, or the app's store strip and
+        # its "N stores" line leave it out while its rows are in the list.
+        for store, n in flyer_counts.items():
+            per_store[store] = per_store.get(store, 0) + n
+        print(f"{sum(flyer_counts.values())} flyer rows in from {fdir}: "
+              + ", ".join(f"{k} {v}" for k, v in flyer_counts.items()), file=sys.stderr)
 
     groups = collections.defaultdict(list)
     for x in prods:

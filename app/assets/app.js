@@ -62,6 +62,9 @@
     if (D.domains) { for (var k in D.domains) { if (D.domains[k]) DOMAIN[k] = D.domains[k]; } }
     // Every store the data actually has, in a fixed order, never a silent subset.
     var have = D.counts || {};
+    // Defensive: a store with rows but no count entry still gets a chip, so no store
+    // can be in the list yet missing from the strip.
+    (D.s || []).forEach(function (r) { if (r[1] && !have[r[1]]) have[r[1]] = 1; });
     STORES = ORDER.filter(function (k) { return have[k]; });
     Object.keys(have).forEach(function (k) {
       if (have[k] && LABEL[k] && STORES.indexOf(k) < 0) STORES.push(k);
