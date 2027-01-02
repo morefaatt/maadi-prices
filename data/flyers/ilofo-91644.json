@@ -1,0 +1,23 @@
+{
+ "catalog_id": "ilofo-91644",
+ "store": "kazyon",
+ "type": "flyer",
+ "title": "عروض كازيون ماركت مصر السبت ٢ يناير ٢٠٢٧ عرض اليوم الواحد",
+ "valid_from": "2027-01-02",
+ "valid_to": "2027-01-02",
+ "url": "https://eg.ilofo.com/kazyon/catalogs/91644",
+ "read_at": "2027-01-02T07:00:00+02:00",
+ "source": "flyer",
+ "rows": [
+  {
+   "p": 1,
+   "cat": "cleaning",
+   "name": "Persil",
+   "name_ar": "برسيل أوتوماتيك روز مسحوق غسيل ٦ كجم",
+   "pack": "6 كجم",
+   "price": 349.95,
+   "was": 399.95,
+   "off": 13
+  }
+ ]
+}

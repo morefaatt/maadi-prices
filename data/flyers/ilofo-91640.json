@@ -1,0 +1,33 @@
+{
+ "catalog_id": "ilofo-91640",
+ "store": "supeco",
+ "type": "flyer",
+ "title": "عروض سوبيكو مصر من ٢ حتى ٨ يناير ٢٠٢٧ عروض رمضان كريم",
+ "valid_from": "2027-01-02",
+ "valid_to": "2027-01-08",
+ "url": "https://eg.ilofo.com/supeco/catalogs/91640",
+ "read_at": "2027-01-02T07:00:00+02:00",
+ "source": "flyer",
+ "rows": [
+  {
+   "p": 1,
+   "cat": "oils",
+   "name": "Al-Khair",
+   "name_ar": "زيت خليط عباد الشمس الخير ٦٥٠ مل + ملح ٢٠٠ جم هدية",
+   "pack": "650 مل",
+   "price": 53.99,
+   "was": 62.99,
+   "off": 14
+  },
+  {
+   "p": 1,
+   "cat": "grains",
+   "name": "Alia",
+   "name_ar": "أرز عالية فاخر ١ كجم",
+   "pack": "1 كجم",
+   "price": 23.5,
+   "was": 29.99,
+   "off": 21
+  }
+ ]
+}
