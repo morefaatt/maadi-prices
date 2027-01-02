@@ -39,7 +39,7 @@ jobs:
       - name: Skip when a run has already refreshed the dataset today
         id: fresh
         run: |
-          python - <<'PY' >> "$GITHUB_OUTPUT"
+          skip=$(python - <<'PY'
           import datetime, json, os, sys
           skip = "false"
           try:
@@ -53,8 +53,18 @@ jobs:
                   skip = "true"
           except Exception as exc:
               sys.stderr.write("could not age the dataset: %s\n" % exc)
-          print("skip=" + skip)
+          print(skip)
           PY
+          )
+          # Flyers are read by hand and pushed separately, so new flyers must still
+          # get into the dataset even when the crawl itself is recent.
+          flyer_commit=$(git log -1 --format=%ct -- data/flyers 2>/dev/null || echo 0)
+          data_commit=$(git log -1 --format=%ct -- data/data.json 2>/dev/null || echo 0)
+          if [ "${flyer_commit:-0}" -gt "${data_commit:-0}" ]; then
+            echo "flyers changed after the dataset was built: not skipping"
+            skip=false
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
 
       - name: Remember what was published last time
         id: before
